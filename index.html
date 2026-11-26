@@ -309,7 +309,7 @@ F(-4.4,U,13.2,-3.8,U+.6,13.9,'#7a5232');{const b=new THREE.Mesh(new THREE.Sphere
 F(-1.3,U,7.4,-.2,U+1,8.6,'#7a5232');F(-7.8,U,7.6,-7,U+.6,8.8,'#c8402a');F(-7.75,U+.6,7.6,-7.05,U+.66,8.8,'#e0b04a',false);
 F(-6.5,U+.01,8,-2.5,U+.025,10.2,'#3a4a7a',false);
 for(const[x,c]of[[-6.2,'#2a5a6a'],[-2.8,'#c9a040']])F(x,U+1.3,13.93,x+.7,U+2.1,14,c,false);
-F(3.2,U,11.8,4.9,U+.6,13.9,'#eeeeea');F(3.35,U+.45,11.95,4.75,U+.58,13.75,'#9ac4d0',false);F(.4,U,13.2,1,U+.5,13.9,'#f4f4f0');F(.3,U,9,.9,U+.9,9.8,'#f4f4f0');
+F(1.4,U,12,3.1,U+.6,13.9,'#eeeeea');F(1.55,U+.45,12.15,2.95,U+.58,13.75,'#9ac4d0',false);F(.4,U,13.2,1,U+.5,13.9,'#f4f4f0');F(.3,U,9,.9,U+.9,9.8,'#f4f4f0');
 F(.6,U+.01,8.5,2.6,U+.025,10.5,'#6aa0a8',false);
 // bushes, pumpkins, mailbox
 {const bm=new THREE.MeshStandardMaterial({color:'#3a4a28',roughness:1,flatShading:true});for(const[x0,x1]of[[-7.5,-3],[3,7.5]])for(let x=x0;x<x1;x+=.9){const g=new THREE.IcosahedronGeometry(rr(.45,.7),1);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)*rr(.85,1.15),p.getY(i)*rr(.7,1),p.getZ(i)*rr(.85,1.15));g.computeVertexNormals();const b=mesh(g,bm);b.position.set(x,.35,-.75);scene.add(b)}
@@ -375,8 +375,8 @@ function wing(k,last){const a=8+(k-1)*8,b=a+8,W=(o)=>({w:1.4,y0:.9,y1:2.2,type:'
     F(a+.6,.01,1,a+6.5,.025,5.6,'#6a3a5a',false);F(a+1,0,4.6,a+5,.45,5.5,'#7a3a2a');F(a+1,.45,5.2,a+5,1,5.5,'#6a3222');F(a+2,0,1.2,a+4.2,.6,1.7,'#2a2a2e');F(a+2.2,.6,1.35,a+4,1.4,1.45,'#111',false);
     {const sc=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.7),new THREE.MeshBasicMaterial({color:'#6ab0ff'}));sc.position.set(a+3.1,1.0,1.47);HX.add(sc)}
     F(b-.5,0,1,b-.1,1.8,3,'#4a2e1c');F(a+.5,.01,8,a+7.5,.025,13,'#2a6a8a',false);hideBox(a+.1,9,a+1.1,10.5,0,'+x','toy wardrobe');F(b-1.4,0,12.6,b-.2,.7,13.8,'#c84a2a');F(b-1.4,.7,12.6,b-.2,.78,13.8,'#e0b04a',false);toyPile(a+4,0,11);
-    F(a+.4,U,1,a+2.6,U+.5,3.8,'#6a5a7a');F(a+.4,U+.5,3.6,a+2.6,U+1.1,3.8,'#5a4a6a');hideBox(b-1.1,4.4,b-.1,5.9,U,'-x','guest closet');F(a+3,U+.01,1,a+6.5,U+.025,5,'#7a5a3a',false);
-    F(a+.4,U,8,a+1.6,U+1.6,9.2,'#7a5232');F(a+.3,U+.01,8.5,a+4.5,U+.025,12.5,'#c8a040',false);for(const[x,c]of[[a+1.5,'#c84a2a'],[a+4,'#2a5a6a']])F(x,U+1.3,13.93,x+.7,U+2.1,14,c,false);
+    F(a+4.6,U,.2,a+6.8,U+.5,3,'#6a5a7a');F(a+4.6,U+.5,.2,a+6.8,U+1.1,.4,'#5a4a6a');hideBox(b-1.1,4.4,b-.1,5.9,U,'-x','guest closet');F(a+1.5,U+.01,1,a+4.2,U+.025,5,'#7a5a3a',false);
+    F(a+.2,U,10.2,a+1.2,U+1.6,11.6,'#7a5232');F(a+.3,U+.01,8.5,a+4.5,U+.025,12.5,'#c8a040',false);for(const[x,c]of[[a+1.5,'#c84a2a'],[a+4,'#2a5a6a']])F(x,U+1.3,13.93,x+.7,U+2.1,14,c,false);
   }else{// workshop + laundry downstairs, library + music room upstairs
     F(a+.5,0,.4,a+4,.95,1.2,'#6a4a2a');F(a+.5,.95,.4,a+4,1.0,1.2,'#8a6a3a',false);for(const[x,z,h]of[[a+5,1,.6],[a+5.7,1.2,1.1],[a+6.6,2,.8],[a+5.4,3.6,.5]])F(x,0,z,x+.7,h,z+.7,'#a07a4a');
     F(a+.4,0,13,a+1.4,1,13.9,'#e8e8e4');F(a+1.5,0,13,a+2.5,1,13.9,'#e8e8e4');hideBox(b-1.1,9,b-.1,10.6,0,'-x','laundry closet');F(a+3,.01,9,a+6,.025,12,'#4a6a7a',false);
@@ -899,7 +899,7 @@ function setView(v){G.view=v;if(G.state==='chase'){G.pref=v;store.set('view',v)}
 $('viewBtn').onclick=()=>setView(G.view==='tp'?'fp':'tp');addEventListener('keydown',e=>{if(e.code==='KeyF')useLight();if(e.code==='KeyQ')usePower()});$('powerBtn').onclick=()=>usePower();$('powerBtn').addEventListener('touchstart',e=>{usePower();e.preventDefault()},{passive:false});$('lightBtn').onclick=()=>useLight();$('lightBtn').addEventListener('touchstart',e=>{useLight();e.preventDefault()},{passive:false});
 addEventListener('keydown',e=>{if(e.code==='KeyV'&&(G.state==='chase'||G.state==='explore'))setView(G.view==='tp'?'fp':'tp')});
 setSky(G.day);spawnCars(G.day);G.rareIdx=Math.floor(rng(G.day*977+3)()*3);TREES.forEach((t,i)=>t.rare.visible=i===G.rareIdx);frame();
-window.LT={usePower,pickups,robots,kid,buildHouse,FP,get BED(){return BED},get HIDES(){return HIDES},get STAIRS(){return STAIRS},makeNoise,perks,useLight,CREAKS,keys,slam,step:n=>{for(let i=0;i<n;i++)update(1/30)},G,P,TREES,openings,resetDay,pluck,cut:()=>cut,atk,startAtk,hide,unhide,won,caught,act,camera,scene,renderer};
+window.LT={ALLC:()=>ALLC,SPOTS:()=>POWER_SPOTS,usePower,pickups,robots,kid,buildHouse,FP,get BED(){return BED},get HIDES(){return HIDES},get STAIRS(){return STAIRS},makeNoise,perks,useLight,CREAKS,keys,slam,step:n=>{for(let i=0;i<n;i++)update(1/30)},G,P,TREES,openings,resetDay,pluck,cut:()=>cut,atk,startAtk,hide,unhide,won,caught,act,camera,scene,renderer};
 }
 </script>
 </body>
