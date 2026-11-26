@@ -7,7 +7,7 @@ Pluck a leaf from one of three trees across the street. The tree tears itself ou
 **Play:** open `index.html` through GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
 
 ## Controls
-- **Laptop:** WASD to move, mouse to look, Shift to run, E (or Space) to grab, slam, hide, and get in bed
+- **Laptop:** WASD to move, mouse to look, Shift to run, E (or Space) to grab, slam, hide, and get in bed, V to switch 1st/3rd person
 - **Phone/tablet:** left thumb moves, drag the right side to look, Run button to sprint, Grab button for everything else
 
 ## The trees
