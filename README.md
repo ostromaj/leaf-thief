@@ -19,11 +19,13 @@ Pluck a leaf from one of three trees across the street. The tree tears itself ou
 
 One tree has a rare golden leaf each day.
 
-## The house grows
-- Day 1: the original two-story house
-- Day 2: a new east wing (den, playroom, guest room, kid's bedroom). Your bed moves to the far end
-- Day 3: a third floor attic up a second staircase. Your bed moves to the top
-- Day 4+: a second wing (workshop, laundry, library, music room)
+## Every day adds something new
+- Day 1: one street and the original two-story house
+- Day 2: a busy second road (faster cars) + a new east wing. Your bed moves to the far end
+- Day 3: railroad tracks with a freight train (watch the flashing crossing lights) + a third-floor attic. Your bed moves to the top
+- Day 4+: a creek (wading is slow, use the footbridges) + a second wing
+
+Trains and cars knock trees around too.
 
 ## Power-ups (found inside the house)
 - Juice box: full energy and endless running for 8 seconds
