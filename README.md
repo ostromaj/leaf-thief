@@ -7,8 +7,8 @@ Pluck a leaf from one of three trees across the street. The tree tears itself ou
 **Play:** open `index.html` through GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
 
 ## Controls
-- **Laptop:** WASD to move, mouse to look, Shift to run, C to sneak, E (or Space) to grab, slam, hide, and get in bed, F for the flashlight, V to switch 1st/3rd person
-- **Phone/tablet:** left thumb moves (push gently to sneak), drag the right side to look, Run button to sprint, Grab button for everything else
+- **Laptop:** WASD to move, mouse to look, Shift to run, C to sneak, E (or Space) to grab, slam, hide, and get in bed, Q to use a power-up, F for the flashlight, V to switch 1st/3rd person
+- **Phone/tablet:** left thumb moves (push gently to sneak), drag the right side to look, Run button to sprint, Grab button for everything else, power-up button when you're holding one
 
 ## The trees
 | Tree | Personality |
@@ -18,6 +18,18 @@ Pluck a leaf from one of three trees across the street. The tree tears itself ou
 | Ginkgo | Grabs again and again |
 
 One tree has a rare golden leaf each day.
+
+## The house grows
+- Day 1: the original two-story house
+- Day 2: a new east wing (den, playroom, guest room, kid's bedroom). Your bed moves to the far end
+- Day 3: a third floor attic up a second staircase. Your bed moves to the top
+- Day 4+: a second wing (workshop, laundry, library, music room)
+
+## Power-ups (found inside the house)
+- Juice box: full energy and endless running for 8 seconds
+- Sneaky socks: silent footsteps for 14 seconds, even when running
+- Toy robot: drop it and it beeps for 10 seconds, luring trees away
+- Leaf blower: blasts nearby trees back and stuns them
 
 ## Sneaking
 The trees hunt by sound once you're inside. Running, creaky floorboards, squeaky toys and slammed shutters all make noise (you'll see the sound rings). Sneak to stay quiet. If the tree loses you, it searches window by window.
