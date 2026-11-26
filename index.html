@@ -493,26 +493,38 @@ function buildTree(key,home,seed){
     const fg=[];for(let k=0;k<4;k++){const dz=(k-1.5)*.3;fg.push(taper(curve([[0,0,0],[.35,-.04,dz*.4],[.68,-.2,dz*.8],[.88,-.45,dz]]),10,6,.075,.012))}fg.push(taper(curve([[0,0,0],[.2,.15,.1],[.42,.22,-.05]]),8,6,.07,.015));
     hand.add(mesh(mergeGeometries(fg),bark));
     const hl=new THREE.InstancedMesh(LEAF_GEO[key],leafMat,30);for(let i=0;i<30;i++){const t=r(.3,1);const p=ac.getPointAt(t);d.position.set(p.x+r(-.5,.5),p.y+r(0,.6),p.z+r(-.5,.5));d.rotation.set(r(-3,3),r(-3,3),r(-3,3));d.scale.setScalar(S.leafSize*r(.7,1.1));d.updateMatrix();hl.setMatrixAt(i,d.matrix);cc.set(S.colors[(rnd()*S.colors.length)|0]);hl.setColorAt(i,cc)}pv.add(hl);
-    arms.push(pv);hands.push(hand)}
+    {const vm2=new THREE.MeshStandardMaterial({color:'#2e3a1e',roughness:1});for(let q=0;q<5;q++){const p=ac.getPointAt(r(.25,.95)),L=r(.5,1.3);pv.add(mesh(taper(curve([[p.x,p.y,p.z],[p.x+r(-.1,.1),p.y-L*.5,p.z+r(-.1,.1)],[p.x+r(-.15,.15),p.y-L,p.z+r(-.15,.15)]]),8,5,.03,.01),vm2,false))}}arms.push(pv);hands.push(hand)}
   // roots
   const roots=[];for(let i=0;i<6;i++){const yaw=new THREE.Group();yaw.position.y=.35;yaw.rotation.y=i/6*Math.PI*2+r(-.3,.3);g.add(yaw);const pit=new THREE.Group();yaw.add(pit);pit.add(mesh(taper(curve([[0,0,0],[.9,-.05,r(-.2,.2)],[1.8,-.45,r(-.3,.3)],[2.6,-.95,r(-.3,.3)]]),14,8,r0*.5,.05),bark));roots.push(pit)}
-  // the face, carved into the bark
+  // the face: knothole eyes with tiny pale lights deep inside, and a mouth that splits the trunk open
   const ft=.36,fc=trunk.getPointAt(ft),FR=rf(ft)*1.02,k=FR/.33;const face=new THREE.Group();face.position.set(fc.x,fc.y,fc.z);body.add(face);
-  const dark=new THREE.MeshBasicMaterial({color:'#100604'}),eyeM=new THREE.MeshBasicMaterial({color:'#ffcc4a',toneMapped:false}),coreM=new THREE.MeshBasicMaterial({color:'#fff4cc',toneMapped:false}),throatM=new THREE.MeshBasicMaterial({color:'#ff5a14',toneMapped:false});
+  const dark=new THREE.MeshBasicMaterial({color:'#070302'}),pupM=new THREE.MeshBasicMaterial({color:'#d8ffe4',toneMapped:false}),inner=new THREE.MeshBasicMaterial({color:'#2e0e06'}),eyeM=pupM;
   const shp=(pts,u,y,rot,sc)=>{const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));const g2=new THREE.ShapeGeometry(s);g2.rotateZ(rot);g2.scale(sc*k,sc*k,1);g2.translate(u*k,y*k,0);return g2};
-  const almond=[];for(let i=0;i<=12;i++){const a=i/12*Math.PI;almond.push([-Math.cos(a)*.14,Math.sin(a)*.075])}for(let i=1;i<12;i++){const a=i/12*Math.PI;almond.push([Math.cos(a)*.14,-Math.sin(a)*.05])}
-  const oval=[];for(let i=0;i<20;i++){const a=i/20*Math.PI*2;oval.push([Math.cos(a)*.19,Math.sin(a)*.12])}
+  const ell=(rx,ry,n=22,j=0)=>{const a=[];for(let i=0;i<n;i++){const t=i/n*Math.PI*2,w=1+j*Math.sin(t*5+u0);a.push([Math.cos(t)*rx*w,Math.sin(t)*ry*w])}return a};let u0=0;
+  const onT=u=>Math.sqrt(Math.max(FR*FR-u*u*k*k,.01)),yawAt=u=>Math.asin(clamp(u*k/FR,-.95,.95));
+  const EYES={oak:[[-.19,.25,1.2],[.2,.21,.78],[.06,.04,.42]],maple:[[-.17,.21,1],[.17,.21,1]],ginkgo:[[-.11,.32,.62],[.11,.32,.62],[-.12,.13,.5],[.12,.13,.5]]}[key];
   const eyes=[],halos=[];
-  for(const sd of[1,-1]){face.add(new THREE.Mesh(bend(shp(oval,sd*.2,.2,sd*.3,1),FR,.05),dark));
-    const eg=new THREE.Group();eg.position.set(0,.2*k,0);face.add(eg);const e=new THREE.Mesh(bend(shp(almond,sd*.2,0,sd*.38,1),FR,.06),eyeM);const c2=new THREE.Mesh(bend(shp(almond,sd*.2,0,sd*.38,.45),FR,.065),coreM);const slit=[];for(let i=0;i<12;i++){const a=i/12*Math.PI*2;slit.push([Math.cos(a)*.014,Math.sin(a)*.06])}const pu=new THREE.Mesh(bend(shp(slit,sd*.2,0,0,1),FR,.07),dark);eg.add(e,c2,pu);eyes.push(eg);
-    const h=halo('#ffaa33',.9*k,0);h.position.set(sd*.2*k,.2*k,FR+.25);face.add(h);halos.push(h);
-    const bz=Math.sqrt(Math.max(FR*FR-.09*k*k,.01));face.add(mesh(taper(curve([[sd*.36*k,.36*k,bz-.02],[sd*.2*k,.34*k,FR+.04],[sd*.05*k,.26*k,FR+.05]]),8,6,.075*k,.04*k),bark))}
-  const mpts=[[-.26,.02]];for(let i=0;i<=8;i++){const x=-.26+.52*i/8;mpts.push([x,(i%2?-.02:.1)+.06*Math.pow(x/.26,2)])}mpts.push([.27,.04]);for(let i=8;i>=0;i--){const x=-.26+.52*i/8;mpts.push([x,(i%2?-.08:-.22)+.1*Math.pow(x/.26,2)])}
-  const mouth=new THREE.Group();mouth.position.y=-.14*k;face.add(mouth);mouth.add(new THREE.Mesh(bend(shp(mpts,0,0,0,1),FR,.05),dark));const thr=[];for(let i=0;i<16;i++){const a=i/16*Math.PI*2;thr.push([Math.cos(a)*.17,Math.sin(a)*.065-.06])}mouth.add(new THREE.Mesh(bend(shp(thr,0,0,0,1),FR,.055),throatM));
-  const mh=halo('#ff5a14',.7*k,0);mh.position.set(0,-.2*k,FR+.2);face.add(mh);halos.push(mh);const toothM=new THREE.MeshStandardMaterial({color:'#d9c7a0',roughness:.6});
-  for(let i=0;i<6;i++){const x=(-.2+.08*i)*k,t=mesh(new THREE.ConeGeometry(.03*k,.11*k,5),toothM,false);t.rotation.x=Math.PI;t.position.set(x,(.05+.06*Math.pow(x/k/.26,2))*k,Math.sqrt(Math.max(FR*FR-x*x,.01))+.07);mouth.add(t)}
-  for(let i=0;i<5;i++){const x=(-.16+.08*i)*k,t=mesh(new THREE.ConeGeometry(.026*k,.09*k,5),toothM,false);t.position.set(x,(-.15+.1*Math.pow(x/k/.26,2))*k,Math.sqrt(Math.max(FR*FR-x*x,.01))+.07);mouth.add(t)}
-  const fl=new THREE.PointLight('#ff7a2a',0,6,2);fl.position.set(0,.05,FR+.7);face.add(fl);
+  for(const[u,v,sz]of EYES){u0=u*9;
+    const rim=mesh(new THREE.TorusGeometry(.105*sz*k,.04*sz*k,8,22),bark,false);rim.scale.set(1,.78,.6);rim.position.set(u*k,v*k,onT(u)+.02);rim.rotation.y=yawAt(u);face.add(rim);
+    face.add(new THREE.Mesh(bend(shp(ell(.105*sz,.08*sz,22,.12),u,v,0,1),FR,.05),dark));
+    const pg=new THREE.Group();pg.position.set(u*k,v*k,onT(u)+.06);pg.rotation.y=yawAt(u);face.add(pg);
+    const pp=new THREE.Mesh(new THREE.CircleGeometry(.024*sz*k,12),pupM);pg.add(pp);const h=halo('#9affc0',.26*sz*k,0);h.position.z=.02;pg.add(h);halos.push(h);
+    pg.base=pg.position.clone();pg.rad=.045*sz*k;eyes.push(pg);
+    if(key==='maple'){for(const dx of[-.03,.035]){const L=r(.25,.45);face.add(mesh(taper(curve([[(u+dx)*k,(v-.07)*k,onT(u+dx)+.02],[(u+dx*1.3)*k,(v-.07-L*.5)*k,onT(u+dx)+.03],[(u+dx*1.6)*k,(v-.07-L)*k,onT(u+dx)+.02]]),8,6,.022*k,.01*k),new THREE.MeshStandardMaterial({color:'#6a0a06',roughness:.15,metalness:.1}),false))}}}
+  const mouth=new THREE.Group();mouth.position.set(0,-.24*k,0);face.add(mouth);
+  const lens=[];for(let i=0;i<=18;i++){const t=i/18;lens.push([Math.sin(Math.PI*t)*.11*(1+.3*Math.sin(t*23)),.34-.68*t])}for(let i=17;i>0;i--){const t=i/18;lens.push([-Math.sin(Math.PI*t)*.11*(1+.3*Math.cos(t*19)),.34-.68*t])}
+  mouth.add(new THREE.Mesh(bend(shp(lens,0,0,0,1),FR,.05),dark));
+  const inn=[];for(let i=0;i<16;i++){const a=i/16*Math.PI*2;inn.push([Math.cos(a)*.03,Math.sin(a)*.24])}mouth.add(new THREE.Mesh(bend(shp(inn,0,0,0,1),FR,.052),inner));
+  const toothM=new THREE.MeshStandardMaterial({color:'#a8916a',roughness:.85,flatShading:true});
+  for(const sd of[-1,1])for(let i=0;i<4;i++){const yy=(.21-.14*i+r(-.03,.03))*k,ln=r(.08,.15)*k;const t=mesh(new THREE.ConeGeometry(r(.03,.045)*k,ln,4),toothM,false);t.rotation.set(r(-.3,.3),r(0,3),sd*Math.PI/2+r(-.35,.35));t.position.set(sd*.075*k,yy,FR+.07);mouth.add(t)}
+  // shelf mushrooms that glow when it wakes, moss at the roots
+  const fungus=new THREE.MeshStandardMaterial({color:'#d8b880',roughness:.7,emissive:'#5affd0',emissiveIntensity:0});
+  for(let i=0;i<7;i++){const t=r(.1,.62);let a=r(-Math.PI,Math.PI);if(t>.2&&t<.55&&Math.abs(a)<.9)a+=Math.PI;const p=trunk.getPointAt(t),rad=rf(t);const sh=mesh(new THREE.CylinderGeometry(r(.16,.3),r(.12,.22),.06,18,1,false,0,Math.PI),fungus);sh.position.set(p.x+Math.sin(a)*rad*.9,p.y,p.z+Math.cos(a)*rad*.9);sh.rotation.y=a-Math.PI/2;body.add(sh)}
+  const mossM=new THREE.MeshStandardMaterial({color:'#4a5a26',roughness:1,flatShading:true});for(let i=0;i<9;i++){const a=r(0,6.28),m=mesh(new THREE.IcosahedronGeometry(r(.18,.35),0),mossM,false);m.scale.y=.45;m.position.set(Math.sin(a)*r0*1.5,r(.1,.5),Math.cos(a)*r0*1.5);body.add(m)}
+  // drifting spores
+  const spG=new THREE.BufferGeometry(),spA=new Float32Array(70*3);for(let i=0;i<70;i++){const a=r(0,6.28),rad=r(1.5,4);spA[i*3]=Math.cos(a)*rad;spA[i*3+1]=r(.5,H*.9);spA[i*3+2]=Math.sin(a)*rad}spG.setAttribute('position',new THREE.BufferAttribute(spA,3));
+  const spores=new THREE.Points(spG,new THREE.PointsMaterial({map:dotTex,color:'#c8ffd8',size:.09,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));body.add(spores);
+  const fl=new THREE.PointLight('#a8ffc8',0,6,2);fl.position.set(0,.05,FR+.7);face.add(fl);
   // rare golden leaf on a twig
   const rare=new THREE.Group();const rp=trunk.getPointAt(.3);rare.position.set(rp.x,rp.y,rp.z);body.add(rare);
   rare.add(mesh(taper(curve([[0,0,rf(.3)*.8],[0,.15,rf(.3)+.3],[.05,.35,rf(.3)+.6]]),8,5,.05,.02),bark));
@@ -523,18 +535,19 @@ function buildTree(key,home,seed){
   const cr=new THREE.Group();cr.position.set(home.x,.02,home.z);scene.add(cr);cr.visible=false;
   const cs=[];for(let i=0;i<24;i++){const a=i/24*Math.PI*2,rr2=2.3+(rnd()-.5)*.8;cs.push(new THREE.Vector2(Math.cos(a)*rr2,Math.sin(a)*rr2))}const cgeo=new THREE.ShapeGeometry(new THREE.Shape(cs));cgeo.rotateX(-Math.PI/2);cr.add(mesh(cgeo,new THREE.MeshStandardMaterial({color:'#1a0f08',roughness:1}),false));
   const clm=new THREE.MeshStandardMaterial({color:'#3a2616',roughness:1,flatShading:true});for(let i=0;i<14;i++){const a=rnd()*6.28,dd=r(2,3.4);const c=mesh(new THREE.DodecahedronGeometry(r(.15,.35),0),clm);c.position.set(Math.cos(a)*dd,.05,Math.sin(a)*dd);c.rotation.set(rnd()*3,rnd()*3,0);cr.add(c)}
-  return{baseZ:home.z,key,S,g,body,bark,arms,hands,roots,eyes,halos,mouth,fl,eyeM,rare,spark,crater:cr,home:home.clone(),heading:0,mode:'dormant',stun:0,wake:0,cool:1,seed:seed*.37,trunkR:r0,faceObj:face,
+  return{baseZ:home.z,key,S,g,body,bark,arms,hands,roots,eyes,halos,mouth,fl,eyeM,fungus,spores,faceRef:face,rare,spark,crater:cr,home:home.clone(),heading:0,mode:'dormant',stun:0,wake:0,cool:1,seed:seed*.37,trunkR:r0,faceObj:face,
     A:{lift:0,eye:0,mouth:0,reach:0,lean:0,walk:0,walkAmt:0,shake:0,att:0,attY:0}}
 }
 const TREES=[buildTree('oak',new V3(-13,0,-41),11),buildTree('maple',new V3(0,0,-43),23),buildTree('ginkgo',new V3(13,0,-41),37)];
-function applyTree(tr,dt){const A=tr.A;tr.g.rotation.y=tr.heading;tr.g.scale.setScalar(1+.22*A.lift);tr.bark.emissiveIntensity=A.eye*(1.1+.5*Math.sin(T*3+tr.seed));
+function applyTree(tr,dt){const A=tr.A;tr.g.rotation.y=tr.heading;tr.g.scale.setScalar(1+.22*A.lift);tr.bark.emissiveIntensity=0;tr.fungus.emissiveIntensity=A.eye*(.55+.25*Math.sin(T*2+tr.seed));tr.spores.material.opacity=A.eye*.8;tr.spores.rotation.y=T*.15;tr.spores.position.y=Math.sin(T*.7)*.3;
   tr.g.position.y=A.lift*.85+A.walkAmt*Math.abs(Math.sin(A.walk*3))*.18;
   const sway=tr.mode==='dormant'?1:0;
   tr.body.rotation.x=A.lean+Math.sin(T*.9+tr.seed)*.008*sway+Math.sin(A.walk*3)*.04*A.walkAmt;
   tr.body.rotation.z=Math.sin(T*43)*.025*A.shake+Math.sin(T*.7+tr.seed)*.006;
   tr.roots.forEach((rt,i)=>{rt.rotation.z=-.14*A.lift+Math.sin(A.walk*6+i*2.1)*.24*A.walkAmt+Math.sin(T*22+i)*.12*A.shake*A.lift});
-  tr.eyes.forEach(e=>e.scale.y=Math.max(.02,A.eye));const fl=.85+.15*Math.sin(T*9)+.08*Math.sin(T*23);tr.halos.forEach(h=>h.material.opacity=A.eye*.85*fl);tr.fl.intensity=A.eye*5*fl;
-  tr.mouth.scale.y=.12+.88*A.mouth;
+  const fl=.85+.15*Math.sin(T*5)+.08*Math.sin(T*13);tr.halos.forEach(h=>h.material.opacity=A.eye*.7*fl);tr.fl.intensity=A.eye*2.2*fl;
+  if(A.eye>.01){tr.faceRef.updateWorldMatrix(true,false);const lp=tr.faceRef.worldToLocal(camera.position.clone());tr.eyes.forEach((e,i)=>{const d=lp.clone().sub(e.base);const l=Math.hypot(d.x,d.y)||1,m=Math.min(1,l/6);const jit=Math.sin(T*7+i*2)*.15;e.position.set(e.base.x+d.x/l*e.rad*m+jit*e.rad*.3,e.base.y+d.y/l*e.rad*m,e.base.z);e.scale.setScalar(Math.max(.01,A.eye))})}else tr.eyes.forEach(e=>e.scale.setScalar(.01));
+  tr.mouth.scale.x=.12+.88*A.mouth;
   const id=Math.sin(T*3+tr.seed)*.08*A.reach;
   tr.arms[0].rotation.set(0,-.8*A.reach+A.attY,lerp(.75,-.1,A.reach)+id+A.att*.7);
   tr.arms[1].rotation.set(0,.8*A.reach-A.attY*.3,lerp(-.75,.1,A.reach)-id);
@@ -543,7 +556,7 @@ function resetTree(tr){tr.goal=null;tr.atOp=null;tr.arrT=0;tr.planT=0;Object.ass
 
 /* ---------- the attacking branch ---------- */
 const atk={g:new THREE.Group(),phase:'none',t:0,op:null,ext:0,L:0,origin:new V3(),dir:new V3()};
-{const shaft=new THREE.Group();atk.g.add(shaft);atk.shaft=shaft;atk.mat=new THREE.MeshStandardMaterial({map:barkTex,color:'#6e4c40',roughness:.95,emissiveMap:veinTex,emissive:'#ff3a0a',emissiveIntensity:1.3});
+{const shaft=new THREE.Group();atk.g.add(shaft);atk.shaft=shaft;atk.mat=new THREE.MeshStandardMaterial({map:barkTex,color:'#6e4c40',roughness:.95});
   shaft.add(mesh(taper(curve([[0,0,0],[.06,.03,.33],[-.05,-.02,.66],[0,0,1]]),20,8,.26,.11),atk.mat));
   const hand=new THREE.Group();atk.g.add(hand);atk.hand=hand;const fg=[];
   for(let k=0;k<5;k++){const a=k/5*Math.PI*2;fg.push(taper(curve([[0,0,0],[Math.cos(a)*.18,Math.sin(a)*.18,.25],[Math.cos(a)*.3,Math.sin(a)*.3,.5],[Math.cos(a)*.15,Math.sin(a)*.15,.72]]),10,6,.07,.012))}
@@ -653,12 +666,12 @@ function auInit(){if(AU.ctx)return;try{const C=window.AudioContext||window.webki
 function nz(dur,type,f,q,gain,t0=0,f2){const c=AU.ctx;if(!c)return;const t=c.currentTime+t0,s=c.createBufferSource();s.buffer=AU.noise;s.loop=true;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=q;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+Math.min(.03,dur*.2));g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl).connect(g).connect(AU.master);s.start(t,Math.random());s.stop(t+dur+.05)}
 function tone(dur,type,f,f2,gain,t0=0){const c=AU.ctx;if(!c)return;const t=c.currentTime+t0,o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+Math.min(.03,dur*.2));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AU.master);o.start(t);o.stop(t+dur+.05)}
 const SFX={step:w=>nz(.08,'bandpass',w?950:380,1.3,.22),creak:()=>{tone(.7,'sawtooth',70,140,.1);nz(.7,'bandpass',600,9,.2,0,950)},
-  roar:()=>{tone(2.2,'sawtooth',60,36,.3);tone(2.2,'sawtooth',63,38,.25);tone(1.6,'square',120,60,.05);nz(2.2,'lowpass',520,.7,.7,0,140)},rumble:d=>{nz(d,'lowpass',110,.5,.8);tone(d,'sine',40,28,.45)},
+  roar:()=>{tone(2.4,'triangle',58,34,.4);nz(2.4,'bandpass',240,16,.9,0,110);nz(2.4,'bandpass',520,10,.4,0,260);nz(2,'highpass',3500,.7,.25,.2);for(let i=0;i<16;i++)nz(.04,'highpass',2200,1,.35,i*.13+Math.random()*.06)},rumble:d=>{nz(d,'lowpass',110,.5,.8);tone(d,'sine',40,28,.45)},
   slam:()=>{nz(.25,'lowpass',1500,.8,.9);tone(.25,'sine',95,40,.7)},thud:()=>{nz(.45,'lowpass',300,.7,.9);tone(.45,'sine',60,28,.8)},horn:()=>{tone(.4,'square',392,392,.07);tone(.4,'square',494,494,.07)},
   pluck:()=>{nz(.15,'highpass',2800,.7,.35);tone(.12,'triangle',900,500,.15)},squeak:()=>tone(.2,'sine',900,1600,.25),whoosh:()=>nz(.4,'bandpass',400,1.2,.5,0,2000),
   win:()=>[523,659,784,1046].forEach((f,i)=>tone(.6,'triangle',f,f,.18,i*.12)),lose:()=>[392,330,262].forEach((f,i)=>tone(.5,'triangle',f,f*.97,.18,i*.2)),
   zap:()=>{tone(.35,'square',1400,300,.08);nz(.3,'highpass',2500,.7,.3)},board:()=>{tone(.45,'sawtooth',180,110,.08);nz(.45,'bandpass',420,12,.35,0,300)},
-  stomp:v=>{tone(.3,'sine',55,28,.7*v);nz(.25,'lowpass',220,.7,.8*v)},growl:()=>{tone(1.3,'sawtooth',72,52,.12);tone(1.3,'sawtooth',75,55,.1);nz(1.3,'lowpass',320,1,.35,0,160)},pickup:()=>[660,880,1320].forEach((f,i)=>tone(.16,'triangle',f,f,.15,i*.06)),slurp:()=>nz(.5,'bandpass',700,4,.35,0,280),beep:()=>{tone(.08,'square',880,880,.06);tone(.08,'square',1320,1320,.06,.1)},blow:()=>nz(1.3,'bandpass',300,.8,.9,0,1800),
+  stomp:v=>{tone(.3,'sine',55,28,.7*v);nz(.25,'lowpass',220,.7,.8*v)},growl:()=>{nz(1.5,'bandpass',280,15,.6,0,140);tone(1.5,'triangle',70,50,.14);for(let i=0;i<6;i++)nz(.04,'highpass',2500,1,.25,i*.22+Math.random()*.1)},pickup:()=>[660,880,1320].forEach((f,i)=>tone(.16,'triangle',f,f,.15,i*.06)),slurp:()=>nz(.5,'bandpass',700,4,.35,0,280),beep:()=>{tone(.08,'square',880,880,.06);tone(.08,'square',1320,1320,.06,.1)},blow:()=>nz(1.3,'bandpass',300,.8,.9,0,1800),
   heart:()=>{tone(.12,'sine',62,40,.55);tone(.12,'sine',56,38,.45,.17)},grab:()=>{nz(.3,'bandpass',900,2,.6,0,300);tone(.3,'sawtooth',200,80,.15)}};
 
 /* ---------- game state ---------- */
