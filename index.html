@@ -21,7 +21,7 @@ canvas{display:block}
 #topl{position:absolute;left:max(16px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));text-shadow:0 2px 6px #000c}
 #day{font-family:Creepster,cursive;font-size:32px;color:var(--pumpkin);line-height:1}
 #obj{font-size:19px;max-width:min(62vw,460px)}
-#hudbtns{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));pointer-events:auto;display:flex;gap:8px}
+#hudbtns{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));pointer-events:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
 #prompt{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:#120812cc;border:1px solid #ff8a3d66;padding:8px 18px;border-radius:14px;font-size:21px;display:none;white-space:nowrap}
 .meter{position:absolute;left:50%;width:170px;height:8px;margin-left:-85px;background:#0008;border-radius:6px;overflow:hidden}
 .meter i{display:block;height:100%;width:100%}
@@ -70,8 +70,14 @@ h1{font-family:Creepster,cursive;font-weight:400;font-size:clamp(52px,12vw,104px
 #skip{position:fixed;right:16px;bottom:13vh;display:none;z-index:7}
 #rear{position:fixed;right:max(12px,env(safe-area-inset-right));top:66px;border:3px solid #f3e6c8;border-radius:6px;box-shadow:0 6px 20px #000a;display:none;pointer-events:none;z-index:2}
 #rear span{position:absolute;left:6px;bottom:2px;font-family:Creepster,cursive;font-size:20px;color:#ff6a2a;text-shadow:0 2px 0 #000}
+#aware{position:absolute;left:50%;top:clamp(64px,12vh,120px);transform:translateX(-50%);padding:4px 16px;border-radius:999px;font-size:19px;display:none;white-space:nowrap;box-shadow:0 4px 14px #0008}
+#aware.search{display:block;background:#2a1d38cc;color:#d8c8f0}#aware.heard{display:block;background:#e8b04acc;color:#2a1206}#aware.sees{display:block;background:#c8301acc;color:#fff}
+#sneakTag{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);font-size:16px;color:#c9e0ff;display:none;text-shadow:0 2px 4px #000}
+#perks{background:#efe0bc;border-radius:6px;padding:8px 10px;margin:6px 0 4px;font-size:17px;text-align:left}
+#perks b{font-weight:400;color:#8a5a10}
+.got{color:#2a7a2a}.lock{color:#9a8a70}
 #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:22px}
-@media (max-width:600px){#obj{font-size:17px}#day{font-size:27px}.card h2{font-size:38px}#prompt{font-size:18px;bottom:150px}#stam{bottom:118px}#nerve{bottom:132px}}
+@media (max-width:600px){#topl{max-width:38vw}#hudbtns .btn{font-size:15px;padding:2px 10px;margin:2px}#obj{font-size:17px}#day{font-size:27px}.card h2{font-size:38px}#prompt{font-size:18px;bottom:150px}#stam{bottom:118px}#nerve{bottom:132px}}
 @media (prefers-reduced-motion:reduce){.bar{transition:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -79,10 +85,10 @@ h1{font-family:Creepster,cursive;font-weight:400;font-size:clamp(52px,12vw,104px
 <body>
 <div id="hud">
   <div id="topl"><div id="day">Day 1</div><div id="obj"></div></div>
-  <div id="hudbtns"><button class="btn alt sm" id="viewBtn">1st person</button><button class="btn alt sm" id="soundBtn">Sound on</button><button class="btn alt sm" id="bookBtn">Leaf book</button></div>
+  <div id="hudbtns"><button class="btn alt sm" id="lightBtn" style="display:none">Light 3</button><button class="btn alt sm" id="viewBtn">1st person</button><button class="btn alt sm" id="soundBtn">Sound on</button><button class="btn alt sm" id="bookBtn">Leaf book</button></div>
   <div id="cross"></div>
   <div id="prompt"></div>
-  <div class="meter" id="nerve"><i></i></div>
+  <div id="aware"></div><div id="sneakTag">Sneaking</div><div class="meter" id="nerve"><i></i></div>
   <div class="meter" id="stam"><i></i></div>
 </div>
 <div id="rear"><span>Behind you!</span></div><div id="vig"></div><div id="slats"></div>
@@ -94,11 +100,11 @@ h1{font-family:Creepster,cursive;font-weight:400;font-size:clamp(52px,12vw,104px
 <div id="title" class="ov on"><div class="inner">
   <h1>The Leaf Thief</h1>
   <p>Steal a leaf. Run home. Get to your bed before the tree gets you.</p>
-  <button class="btn" id="play">Play</button><button class="btn alt" id="openBook">Leaf book</button>
-  <div class="keys" id="keys">WASD to move · mouse to look · Shift to run · E to grab, slam, hide</div>
+  <button class="btn" id="play">Play</button><button class="btn alt" id="openBook">Leaf book</button><button class="btn" id="lastTitle" style="display:none">The Last Night</button>
+  <div class="keys" id="keys">WASD to move · mouse to look · Shift to run · C to sneak · E to grab, slam, hide · F flashlight</div>
 </div></div>
 <div id="msg" class="ov"><div class="card"><h2 id="msgT"></h2><canvas id="msgLeaf" width="320" height="320"></canvas><p id="msgP"></p><div id="msgB"></div></div></div>
-<div id="bookOv" class="ov"><div class="card"><h2>My Leaf Book</h2><div class="book" id="bookGrid"></div><button class="btn" id="closeBook">Close</button></div></div>
+<div id="bookOv" class="ov"><div class="card"><h2>My Leaf Book</h2><div id="perks"></div><div class="book" id="bookGrid"></div><button class="btn" id="closeBook">Close</button></div></div>
 <div id="pause" class="ov"><div class="card"><h2>Paused</h2><p>The tree is waiting. So rude.</p><button class="btn" id="resume">Keep running</button></div></div>
 <div id="err"><div>This game needs WebGL. Try opening it in Chrome or Safari.</div></div>
 
@@ -109,7 +115,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const $=id=>document.getElementById(id);
 const V3=THREE.Vector3;
 const TOUCH=matchMedia('(pointer:coarse)').matches;
-if(TOUCH){document.body.classList.add('touch');$('keys').textContent='Left thumb to move · drag right side to look · Run to sprint · Grab to grab, slam, hide';}
+if(TOUCH){document.body.classList.add('touch');$('keys').textContent='Left thumb to move (push gently to sneak) · drag right side to look · Run to sprint · Grab to grab, slam, hide';}
 const store={get(k,d){try{const v=localStorage.getItem('leafthief.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('leafthief.'+k,JSON.stringify(v))}catch(e){}}};
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const R=rng(7),rr=(a,b)=>a+(b-a)*R();
@@ -414,7 +420,7 @@ function applyTree(tr,dt){const A=tr.A;tr.g.rotation.y=tr.heading;
   tr.arms[0].rotation.set(0,-.8*A.reach+A.attY,lerp(.75,-.1,A.reach)+id+A.att*.7);
   tr.arms[1].rotation.set(0,.8*A.reach-A.attY*.3,lerp(-.75,.1,A.reach)-id);
   tr.hands.forEach((h,i)=>h.children[0].rotation.x=Math.sin(T*6+i)*.35*A.reach)}
-function resetTree(tr){Object.assign(tr.A,{lift:0,eye:0,mouth:0,reach:0,lean:0,walk:0,walkAmt:0,shake:0,att:0,attY:0});tr.g.position.copy(tr.home);tr.heading=0;tr.mode='dormant';tr.stun=0;tr.wake=0;tr.cool=1.5;tr.crater.visible=false}
+function resetTree(tr){tr.goal=null;tr.atOp=null;tr.arrT=0;tr.planT=0;Object.assign(tr.A,{lift:0,eye:0,mouth:0,reach:0,lean:0,walk:0,walkAmt:0,shake:0,att:0,attY:0});tr.g.position.copy(tr.home);tr.heading=0;tr.mode='dormant';tr.stun=0;tr.wake=0;tr.cool=1.5;tr.crater.visible=false}
 
 /* ---------- the attacking branch ---------- */
 const atk={g:new THREE.Group(),phase:'none',t:0,op:null,ext:0,L:0,origin:new V3(),dir:new V3()};
@@ -451,6 +457,14 @@ const dirt={n:320,pts:null,v:[],t:9};{const g=new THREE.BufferGeometry();g.setAt
 function burstDirt(c){const p=dirt.pts.geometry.attributes.position;for(let i=0;i<dirt.n;i++){const a=R()*6.28,r=rr(.3,2.4);p.setXYZ(i,c.x+Math.cos(a)*r,.1,c.z+Math.sin(a)*r);dirt.v[i].set(Math.cos(a)*rr(.5,3),rr(2,7),Math.sin(a)*rr(.5,3))}p.needsUpdate=true;dirt.t=0;dirt.pts.visible=true}
 function dirtUpdate(dt){if(dirt.t>3){dirt.pts.visible=false;return}dirt.t+=dt;const p=dirt.pts.geometry.attributes.position;for(let i=0;i<dirt.n;i++){const v=dirt.v[i];v.y-=12*dt;let y=p.getY(i)+v.y*dt;if(y<.05){y=.05;v.set(0,0,0)}p.setXYZ(i,p.getX(i)+v.x*dt,y,p.getZ(i)+v.z*dt)}p.needsUpdate=true}
 
+/* ---------- moon, noise rings, creaky boards ---------- */
+const moonG=new THREE.Group();{const md=new THREE.Mesh(new THREE.CircleGeometry(9,40),new THREE.MeshBasicMaterial({color:'#ffe9c8',fog:false,toneMapped:false}));moonG.add(md);moonG.disc=md;const mh=halo('#ffd9a0',70,.3);mh.material.fog=false;moonG.add(mh)}
+moonG.position.set(70,95,-230);moonG.lookAt(0,0,0);moonG.visible=false;scene.add(moonG);
+const rings=[];{const rg=new THREE.RingGeometry(.86,1,56);rg.rotateX(-Math.PI/2);for(let i=0;i<12;i++){const m=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:'#ffb050',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));m.visible=false;m.t=9;m.rad=1;scene.add(m);rings.push(m)}}
+let ringI=0;
+const CREAKS=[];{const bm=new THREE.MeshStandardMaterial({color:'#4a2814',roughness:.8}),cm=new THREE.MeshBasicMaterial({color:'#1a0c06'});
+  for(const[x,y,z]of[[-4,0,7.9],[6.5,0,12.9],[-1.6,0,1.6],[1,0,11.4],[6.5,3.2,2.7],[-3,3.2,6.2],[-5.2,3.2,9.8],[-1,3.2,3.3]]){const b=mesh(new THREE.BoxGeometry(1,.025,.5),bm,false);b.position.set(x,y+.012,z);scene.add(b);
+    for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.BoxGeometry(rr(.2,.45),.004,.012),cm);c.position.set(x+rr(-.3,.3),y+.027,z+rr(-.18,.18));c.rotation.y=rr(-.5,.5);scene.add(c)}CREAKS.push({x,y,z,cd:0})}}
 /* ---------- first-person hand ---------- */
 const vm=new THREE.Group();camera.add(vm);vm.visible=false;
 {const sleeve=new THREE.MeshStandardMaterial({color:'#c4572e',roughness:.9}),skin=new THREE.MeshStandardMaterial({color:'#f0c39a',roughness:.7});
@@ -498,10 +512,11 @@ const SFX={step:w=>nz(.08,'bandpass',w?950:380,1.3,.22),creak:()=>{tone(.7,'sawt
   slam:()=>{nz(.25,'lowpass',1500,.8,.9);tone(.25,'sine',95,40,.7)},thud:()=>{nz(.45,'lowpass',300,.7,.9);tone(.45,'sine',60,28,.8)},horn:()=>{tone(.4,'square',392,392,.07);tone(.4,'square',494,494,.07)},
   pluck:()=>{nz(.15,'highpass',2800,.7,.35);tone(.12,'triangle',900,500,.15)},squeak:()=>tone(.2,'sine',900,1600,.25),whoosh:()=>nz(.4,'bandpass',400,1.2,.5,0,2000),
   win:()=>[523,659,784,1046].forEach((f,i)=>tone(.6,'triangle',f,f,.18,i*.12)),lose:()=>[392,330,262].forEach((f,i)=>tone(.5,'triangle',f,f*.97,.18,i*.2)),
+  zap:()=>{tone(.35,'square',1400,300,.08);nz(.3,'highpass',2500,.7,.3)},board:()=>{tone(.45,'sawtooth',180,110,.08);nz(.45,'bandpass',420,12,.35,0,300)},
   heart:()=>{tone(.12,'sine',62,40,.55);tone(.12,'sine',56,38,.45,.17)},grab:()=>{nz(.3,'bandpass',900,2,.6,0,300);tone(.3,'sawtooth',200,80,.15)}};
 
 /* ---------- game state ---------- */
-const G={state:'title',day:store.get('day',1),book:store.get('book',[]),seenCut:store.get('seenCut',false),tree:null,hasLeaf:false,rare:false,leafColor:'#f06a1c',rareIdx:0,paused:false,view:'fp',pref:store.get('view','tp'),catchT:0,catchHow:''};
+const G={state:'title',day:store.get('day',1),book:store.get('book',[]),seenCut:store.get('seenCut',false),tree:null,hasLeaf:false,rare:false,leafColor:'#f06a1c',rareIdx:0,paused:false,view:'fp',pref:store.get('view','tp'),catchT:0,catchHow:'',held:[],chasers:[],last:false,know:{p:new V3(),floor:0,t:-99,how:''},seen:false,charges:0,catcher:null};
 const P={pos:new V3(0,0,-31),yaw:0,pitch:0,vel:new V3(),stam:1,nerve:1,floor:0,inside:false,hidden:null,stun:0,bob:0,step:0,shake:0,sprint:false};
 const HIDES=[{x:-7.5,z:6.15,iy:0,ix:-6.4,iz:6.15,yaw:-Math.PI/2,floor:0,name:'coat closet'},{x:-7.5,z:13.05,iy:0,ix:-6.4,iz:13.05,yaw:-Math.PI/2,floor:0,name:'pantry'},{x:3.8,z:6.45,iy:3.2,ix:3.8,iz:5.4,yaw:0,floor:1,name:'hall closet'}];
 const BED={x0:-6.8,x1:-4.6,z0:10.6,z1:14};
@@ -535,7 +550,7 @@ const anyOverlay=()=>['msg','bookOv','pause','title'].some(i=>$(i).classList.con
 function overlay(id,on){$(id).classList.toggle('on',on);if(on&&document.pointerLockElement)document.exitPointerLock()}
 function pause(on){G.paused=on;overlay('pause',on)}
 $('resume').onclick=()=>{pause(false);if(!TOUCH)try{const p=cvs.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
-function drawLeaf(cv,key,rare){const g=cv.getContext('2d'),W=cv.width;g.clearRect(0,0,W,W);g.save();g.translate(W/2,W*.9);g.rotate(-.3);const s=W*.72,pts=LEAF_PTS[key],S=SPECIES[key];
+function drawLeaf(cv,key,rare){if(key==='last')return drawTrio(cv);const g=cv.getContext('2d'),W=cv.width;g.clearRect(0,0,W,W);g.save();g.translate(W/2,W*.9);g.rotate(-.3);const s=W*.72,pts=LEAF_PTS[key],S=SPECIES[key];
   g.strokeStyle=rare?'#8a6000':'#5a3a1a';g.lineWidth=W*.022;g.lineCap='round';g.beginPath();g.moveTo(0,W*.06);g.lineTo(0,-LEAF_BASE[key]*s);g.stroke();
   g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x*s,-y*s):g.moveTo(x*s,-y*s));g.closePath();const gr=g.createLinearGradient(0,0,0,-s);
   if(rare){gr.addColorStop(0,'#c88a10');gr.addColorStop(.6,'#ffd75e');gr.addColorStop(1,'#fff0a8')}else{gr.addColorStop(0,S.book[1]);gr.addColorStop(1,S.book[0])}
@@ -543,11 +558,18 @@ function drawLeaf(cv,key,rare){const g=cv.getContext('2d'),W=cv.width;g.clearRec
   g.strokeStyle=rare?'#a87a10':'#0002';g.lineWidth=W*.01;g.beginPath();const b=-LEAF_BASE[key]*s,tp=-(key==='ginkgo'?.8:.98)*s;g.moveTo(0,b);g.lineTo(0,tp);
   if(key==='ginkgo'){for(let a=-.9;a<=.9;a+=.3){g.moveTo(0,b);g.lineTo(Math.sin(a)*.7*s,-(.1+Math.cos(a)*.8)*s)}}else if(key==='maple'){for(const a of[1.26,-1.26,2.5,-2.5]){g.moveTo(0,-.5*s);g.lineTo(Math.sin(a)*.42*s,-(.5+Math.cos(a)*.42)*s)}}else{for(let y=.15;y<.9;y+=.12){g.moveTo(0,-y*s);g.lineTo(.2*s,-(y+.07)*s);g.moveTo(0,-y*s);g.lineTo(-.2*s,-(y+.07)*s)}}g.stroke();g.restore();
   if(rare){g.fillStyle='#fff6c0';for(const[x,y,r]of[[.2,.2,.05],[.8,.3,.035],[.75,.75,.045],[.15,.6,.03]]){g.beginPath();for(let i=0;i<8;i++){const a=i/8*Math.PI*2,rad=i%2?r*W*.3:r*W;g.lineTo(x*W+Math.cos(a)*rad,y*W+Math.sin(a)*rad)}g.fill()}}}
-function renderBook(){const el=$('bookGrid');el.textContent='';if(!G.book.length){const p=document.createElement('div');p.className='empty';p.style.gridColumn='1/-1';p.textContent='No leaves yet. Go steal one from a tree that does not want to give it to you.';el.append(p);return}
-  G.book.forEach(e=>{const d=document.createElement('div');d.className='page';const c=document.createElement('canvas');c.width=c.height=200;drawLeaf(c,e.sp,e.rare);const b=document.createElement('b');b.textContent=(e.rare?'Golden ':'')+SPECIES[e.sp].name;if(e.rare)b.className='rare';const s=document.createElement('small');s.textContent='Day '+e.day;d.append(c,b,s);el.append(d)})}
+function drawTrio(cv){const g=cv.getContext('2d'),W=cv.width;g.clearRect(0,0,W,W);g.fillStyle='#2a1838';g.beginPath();g.arc(W/2,W/2,W*.47,0,7);g.fill();g.fillStyle='#ff8a6a';g.beginPath();g.arc(W*.72,W*.28,W*.1,0,7);g.fill();
+  [['oak',-.55,-.2],['ginkgo',.55,.2],['maple',0,0]].forEach(([k,a,dx])=>{const t=document.createElement('canvas');t.width=t.height=W;drawLeaf(t,k,false);g.save();g.translate(W/2+dx*W*.4,W*.58);g.rotate(a);g.drawImage(t,-W*.33,-W*.4,W*.66,W*.66);g.restore()})}
+function renderPerks(){const pk=perks(),el=$('perks');el.textContent='';const head=document.createElement('div');head.innerHTML='';const b=document.createElement('b');b.textContent=`Golden leaves: ${pk.n}`;head.append(b);el.append(head);
+  for(const[need,name,desc]of[[1,'Flashlight','press F or Light while a window rattles'],[2,'Strong latches','shutters stay shut twice as long'],[3,'Quiet sneakers','run longer and quieter']]){const d=document.createElement('div');const ok=pk.n>=need;d.className=ok?'got':'lock';d.textContent=(ok?'✓ ':`${need} golden: `)+name+' · '+desc;el.append(d)}
+  const ln=document.createElement('div');const ready=lastReady(),done=G.book.some(e=>e.sp==='last');ln.className=ready?'got':'lock';ln.textContent=done?'✓ The Last Night · survived!':ready?'The Last Night is unlocked!':'The Last Night · collect an Oak, a Maple and a Ginkgo leaf';el.append(ln);
+  if(ready&&(G.state==='title'||G.state==='won'||G.state==='explore')){const bt=document.createElement('button');bt.className='btn';bt.textContent='Play The Last Night';bt.onclick=()=>{overlay('bookOv',false);overlay('title',false);auInit();$('hud').classList.add('on');$('touch').classList.add('on');G.day++;store.set('day',G.day);resetDay(true)};el.append(bt)}}
+function renderBook(){renderPerks();const el=$('bookGrid');el.textContent='';if(!G.book.length){const p=document.createElement('div');p.className='empty';p.style.gridColumn='1/-1';p.textContent='No leaves yet. Go steal one from a tree that does not want to give it to you.';el.append(p);return}
+  G.book.forEach(e=>{const d=document.createElement('div');d.className='page';const c=document.createElement('canvas');c.width=c.height=200;drawLeaf(c,e.sp,e.rare);const b=document.createElement('b');b.textContent=e.sp==='last'?'The Last Night':(e.rare?'Golden ':'')+SPECIES[e.sp].name;if(e.rare||e.sp==='last')b.className='rare';const s=document.createElement('small');s.textContent=e.sp==='last'?'Survived!':'Day '+e.day;d.append(c,b,s);el.append(d)})}
 function openBook(){renderBook();if(G.state==='explore'||G.state==='chase')G.paused=true;overlay('bookOv',true)}
 $('bookBtn').onclick=openBook;$('openBook').onclick=openBook;$('closeBook').onclick=()=>{overlay('bookOv',false);if(!$('msg').classList.contains('on')&&!$('pause').classList.contains('on'))G.paused=false};
 $('soundBtn').textContent=AU.on?'Sound on':'Sound off';$('soundBtn').onclick=()=>{AU.on=!AU.on;store.set('sound',AU.on);$('soundBtn').textContent=AU.on?'Sound on':'Sound off';if(AU.master)AU.master.gain.value=AU.on?.8:0};
+$('lastTitle').style.display=lastReady()?'inline-block':'none';$('lastTitle').onclick=()=>{auInit();overlay('title',false);$('hud').classList.add('on');$('touch').classList.add('on');resetDay(true);if(!TOUCH)try{const p=cvs.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 $('play').onclick=()=>{auInit();overlay('title',false);$('hud').classList.add('on');$('touch').classList.add('on');resetDay();if(!TOUCH)try{const p=cvs.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 function message(title,text,leaf,buttons){$('msgT').textContent=title;$('msgP').textContent=text;const c=$('msgLeaf');c.style.display=leaf?'block':'none';if(leaf)drawLeaf(c,leaf.sp,leaf.rare);const b=$('msgB');b.textContent='';
   for(const[l,fn,alt]of buttons){const e=document.createElement('button');e.className='btn'+(alt?' alt':'');e.textContent=l;e.onclick=fn;b.append(e)}overlay('msg',true)}
@@ -555,28 +577,43 @@ let lastPrompt='';function prompt(t){if(t!==lastPrompt){lastPrompt=t;const p=$('
 function obj(t){if($('obj').textContent!==t)$('obj').textContent=t}
 
 /* ---------- day flow ---------- */
-function resetDay(){G.state='explore';G.paused=false;G.hasLeaf=false;G.tree=null;G.rare=false;P.pos.set(0,0,-31);P.yaw=0;P.pitch=-.04;P.stam=1;P.nerve=1;P.hidden=null;P.stun=0;P.vel.set(0,0,0);P.inside=false;
-  TREES.forEach(resetTree);openings.forEach(o=>{o.closed=0;o.shake=0});atkStop();spawnCars(G.day);setSky(G.day);
-  G.rareIdx=Math.floor(rng(G.day*977+3)()*3);TREES.forEach((t,i)=>t.rare.visible=i===G.rareIdx);
-  toys.forEach((t,i)=>t.m.visible=G.day>=2&&i<Math.min(5,G.day+1));
-  vm.visible=false;G.view='fp';kid.visible=false;flyer.visible=false;camDist=4;$('slats').style.display='none';$('nerve').style.display='none';overlay('msg',false);
-  $('viewBtn').textContent='3rd person';$('day').textContent='Day '+G.day;big('Day '+G.day,1300,true)}
+function perks(){const n=G.book.filter(e=>e.rare).length;return{n,light:n>=1,latch:n>=2,shoes:n>=3}}
+function lastReady(){return['oak','maple','ginkgo'].every(k=>G.book.some(e=>e.sp===k))}
+function updLight(){const b=$('lightBtn');b.style.display=perks().light&&G.state!=='title'?'inline-block':'none';b.textContent='Light '+G.charges;b.style.opacity=G.charges>0?1:.45}
+function resetDay(last=false){G.last=last;G.state='explore';G.paused=false;G.hasLeaf=false;G.held=[];G.chasers=[];G.tree=null;G.rare=false;G.know.t=-99;G.seen=false;P.pos.set(0,0,-31);P.yaw=0;P.pitch=-.04;P.stam=1;P.nerve=1;P.hidden=null;P.stun=0;P.vel.set(0,0,0);P.inside=false;
+  TREES.forEach(resetTree);openings.forEach(o=>{o.closed=0;o.shake=0});atkStop();spawnCars(last?5:G.day);setSky(last?6:G.day);moonG.visible=last||G.day>=4;moonG.disc.material.color.set(last?'#ff8a6a':'#ffe9c8');
+  G.rareIdx=last?-1:Math.floor(rng(G.day*977+3)()*3);TREES.forEach((t,i)=>t.rare.visible=i===G.rareIdx);
+  toys.forEach((t,i)=>t.m.visible=(last||G.day>=2)&&i<(last?5:Math.min(5,G.day+1)));
+  G.charges=perks().light?3:0;
+  vm.visible=false;G.view='fp';kid.visible=false;flyer.visible=false;camDist=4;$('slats').style.display='none';$('nerve').style.display='none';overlay('msg',false);overlay('bookOv',false);
+  $('viewBtn').textContent='3rd person';$('day').textContent=last?'The Last Night':'Day '+G.day;big(last?'The Last Night':'Day '+G.day,1600,true);updLight()}
 function act(){if(G.paused||anyOverlay())return;const it=G.interact;if(!it)return;it.fn()}
-function pluck(tr){G.tree=tr;G.rare=TREES.indexOf(tr)===G.rareIdx;G.hasLeaf=true;G.leafColor=tr.S.colors[(R()*tr.S.colors.length)|0];setHandLeaf(tr.key,G.rare,G.leafColor);tr.rare.visible=false;vm.visible=false;SFX.pluck();atk.mat.color.set(tr.S.bark);startCut(tr)}
-function slam(op){op.closed=Math.max(4,7-.4*(G.day-1));SFX.slam();P.shake=.35;if(atk.op===op&&atk.phase!=='none'){const hard=atk.phase!=='tele';atkStop();G.tree.stun=hard?2.4:1.5;G.tree.cool=G.tree.S.cool;SFX.thud();big(hard?'CHOMP!':'Blocked!',800,true)}}
+function pluck(tr){const rare=TREES.indexOf(tr)===G.rareIdx;G.held.push({sp:tr.key,rare});G.tree=tr;G.rare=rare;
+  if(!G.hasLeaf){G.leafColor=tr.S.colors[(R()*tr.S.colors.length)|0];setHandLeaf(tr.key,rare,G.leafColor)}G.hasLeaf=true;tr.rare.visible=false;vm.visible=false;SFX.pluck();G.chasers.push(tr);startCut(tr)}
+function slam(op){op.closed=Math.max(4,7-.4*(G.day-1))*(perks().latch?2:1);SFX.slam();P.shake=.35;makeNoise(op.pos.x,op.yb,op.pos.z,7,'#ffd080');
+  if(atk.op===op&&atk.phase!=='none'){const hard=atk.phase!=='tele',tr=atk.tree;atkStop();tr.stun=hard?2.4:1.5;tr.cool=tr.S.cool;SFX.thud();big(hard?'CHOMP!':'Blocked!',800,true)}}
+function useLight(){if(!perks().light||G.charges<=0||G.state!=='chase'||P.hidden||flashT>0)return;G.charges--;updLight();flashT=.6;SFX.zap();
+  if(atk.phase!=='none'&&atk.op){const op=atk.op,dir=op.pos.clone().sub(P.pos),dist=dir.length();dir.y=0;dir.normalize();const f=new V3(0,0,-1).applyQuaternion(camera.quaternion);f.y=0;f.normalize();
+    if(dist<11&&(f.dot(dir)>.1||dist<4)){const tr=atk.tree;atkStop();tr.stun=2.2;tr.cool=tr.S.cool;SFX.thud();big('ZAP!',800,true);return}}big('Missed!',600,true)}
 function hide(h){P.hidden=h;P.vel.set(0,0,0);$('slats').style.display='block';$('nerve').style.display='block';SFX.creak()}
 function unhide(){const h=P.hidden;P.hidden=null;P.pos.set(h.ix,h.iy,h.iz);$('slats').style.display='none';$('nerve').style.display='none'}
-function caught(how){if(G.state!=='chase')return;G.state='caught';G.catchT=0;G.catchHow=how;SFX.grab();P.shake=.8;if(P.hidden)unhide();
-  (G.view==='tp'?kid.leaf:vm.leaf).getWorldPosition(flyer.from);flyer.geometry=vm.leaf.geometry;flyer.visible=true;G.hasLeaf=false;
+function caught(how,tr){if(G.state!=='chase')return;tr=tr||atk.tree||G.tree;G.catcher=tr;G.state='caught';G.catchT=0;G.catchHow=how;SFX.grab();P.shake=.8;if(P.hidden)unhide();
+  (G.view==='tp'?kid.leaf:vm.leaf).getWorldPosition(flyer.from);flyer.geometry=vm.leaf.geometry;flyer.visible=true;G.hasLeaf=false;G.held=[];
   if(how==='branch'&&atk.phase!=='none'){atk.phase='hold';atk.t=0}else atkStop();
-  const tr=G.tree;const nm=tr.S.name;
-  G.catchMsg=()=>{SFX.lose();message('Gotcha!',how==='branch'?`A ${nm} branch snaked in and snatched your leaf. The ${nm} is stomping back to its hole.`:`The ${nm} grabbed you and took its leaf back. ${tr.S.tip}`,null,[['Try again',()=>resetDay()]])}}
-function won(){G.state='won';G.hasLeaf=false;vm.visible=false;atkStop();SFX.win();const e={sp:G.tree.key,day:G.day,rare:G.rare};G.book.push(e);store.set('book',G.book);G.tree.mode='home';SFX.creak();
-  message(G.rare?'Golden leaf!':'Safe!',`${G.rare?'A rare golden ':(G.tree.key==='oak'?'An ':'A ')}${G.tree.S.name} leaf, pressed into your leaf book. That makes ${G.book.length} ${G.book.length===1?'leaf':'leaves'}. The trees will be angrier tomorrow.`,e,[['Next day',()=>{G.day++;store.set('day',G.day);resetDay()}],['Leaf book',openBook,true]])}
+  const nm=tr.S.name,last=G.last;
+  G.catchMsg=()=>{SFX.lose();message('Gotcha!',(how==='branch'?`A ${nm} branch snaked in and snatched your leaf.`:`The ${nm} grabbed you and took its leaf back. ${tr.S.tip}`)+(last?' The Last Night is not over. Try again!':` The ${nm} is stomping back to its hole.`),null,[['Try again',()=>resetDay(last)]])}}
+function won(){G.state='won';atkStop();SFX.win();G.chasers.forEach(t=>t.mode='home');SFX.creak();G.hasLeaf=false;
+  if(G.last){const e={sp:'last',day:G.day,rare:false};G.book.push(e);store.set('book',G.book);
+    message('You survived The Last Night!','Three leaves, three furious trees, and one very brave kid. The last page of your leaf book is filled in. The trees will remember this.',e,[['Keep playing',()=>resetDay()],['Leaf book',openBook,true]]);return}
+  const h=G.held[0],e={sp:h.sp,day:G.day,rare:h.rare};G.book.push(e);store.set('book',G.book);const pk=perks();let extra='';
+  if(h.rare){if(pk.n===1)extra=' You unlocked the FLASHLIGHT! Press F (or Light) while a window is rattling to scare the branch away.';else if(pk.n===2)extra=' You unlocked STRONG LATCHES: slammed shutters stay shut twice as long.';else if(pk.n===3)extra=' You unlocked QUIET SNEAKERS: run longer and quieter.'}
+  const hasLast=G.book.some(x=>x.sp==='last');if(lastReady()&&!hasLast)extra+=' You have all three kinds of leaves. The Last Night is waiting...';
+  const btns=[['Next day',()=>{G.day++;store.set('day',G.day);resetDay()}]];if(lastReady())btns.push(['The Last Night',()=>{G.day++;store.set('day',G.day);resetDay(true)}]);btns.push(['Leaf book',openBook,true]);
+  message(h.rare?'Golden leaf!':'Safe!',`${h.rare?'A rare golden ':(h.sp==='oak'?'An ':'A ')}${SPECIES[h.sp].name} leaf, pressed into your leaf book. That makes ${G.book.length} ${G.book.length===1?'page':'pages'}.${extra}`,e,btns)}
 
 /* ---------- cutscene ---------- */
 let cut=null;const tmpV=new V3();
-function startCut(tr){G.state='cut';const full=!G.seenCut;G.seenCut=true;store.set('seenCut',true);prompt('');
+function startCut(tr){G.state='cut';const full=!G.seenCut&&!G.last;G.seenCut=true;store.set('seenCut',true);prompt('');
   const d=new V3(P.pos.x-tr.home.x,0,P.pos.z-tr.home.z).normalize();tr.heading=Math.atan2(d.x,d.z);tr.mode='rise';
   cut={t:0,full,tr,d,side:new V3(d.z,0,-d.x),ev:{},yaw0:Math.atan2(d.x,d.z)};
   if(full){document.body.classList.add('bars');$('skip').style.display='block'}SFX.rumble(full?3.2:1.6);if(document.pointerLockElement&&full){}}
@@ -599,7 +636,7 @@ function cutUpdate(dt){cut.t+=dt;const t=cut.t,tr=cut.tr,A=tr.A,H=tr.home,d=cut.
     if(t<1.6)eyeLookAt(face);else{if(once('run',1.6)){big('RUN!',1100);SFX.whoosh()}spinView(sm(1.6,2.2,t))}if(t>=2.3)endCut()}
   if(P.shake>0){camera.position.x+=(Math.random()-.5)*.12*P.shake;camera.position.y+=(Math.random()-.5)*.12*P.shake}}
 function spinView(k){let from=cut.yaw0,to=Math.PI;let dd=to-from;while(dd>Math.PI)dd-=Math.PI*2;while(dd<-Math.PI)dd+=Math.PI*2;if(Math.abs(Math.abs(dd)-Math.PI)<.01)dd=Math.PI;P.yaw=from+dd*k;P.pitch=lerp(.18,-.02,k);camera.position.set(P.pos.x,P.pos.y+1.35,P.pos.z);camera.rotation.set(P.pitch,P.yaw,0)}
-function endCut(){const tr=cut.tr;tr.mode='chase';tr.wake=cut.full?1.3:1.1;tr.cool=1.5;$('viewBtn').textContent=G.pref==='tp'?'1st person':'3rd person';G.state='chase';G.view=G.pref;P.pitch=G.view==='tp'?-.28:0;kid.face=P.yaw+Math.PI;document.body.classList.remove('bars');$('skip').style.display='none';cut=null}
+function endCut(){const tr=cut.tr;tr.mode='chase';tr.wake=G.last?2.6:cut.full?1.3:1.1;tr.cool=1.5;$('viewBtn').textContent=G.pref==='tp'?'1st person':'3rd person';G.state='chase';G.view=G.pref;P.pitch=G.view==='tp'?-.28:0;kid.face=P.yaw+Math.PI;document.body.classList.remove('bars');$('skip').style.display='none';cut=null}
 
 /* ---------- tree brain ---------- */
 const HR={x0:-9.7,x1:9.7,z0:-2.6,z1:15.7};
@@ -611,33 +648,43 @@ function treeMove(tr,gx,gz,spd,dt){const p=tr.g.position;const[tx,tz]=route(p.x,
 function turnTo(tr,a,dt){let dd=a-tr.heading;while(dd>Math.PI)dd-=Math.PI*2;while(dd<-Math.PI)dd+=Math.PI*2;tr.heading+=dd*Math.min(1,dt*4)}
 function losBlocked(ax,az,bx,bz,y){for(const c of cols){if(!c.wall||!(c.y0<y+1.2&&c.y1>y+.8))continue;if(segHits(ax,az,bx,bz,{x0:c.x0+.02,x1:c.x1-.02,z0:c.z0+.02,z1:c.z1-.02}))return true}return false}
 const chest=()=>new V3(P.pos.x,P.pos.y+1.05,P.pos.z);
-function pickOpening(reach){let best=null,bd=1e9,near=null,nd=1e9;const ch=chest();for(const op of openings){if(!op.floors.includes(P.floor)||op.closed>0)continue;const ip=op.pos.clone().addScaledVector(op.inward,.3);const d=ip.distanceTo(ch);if(d<nd){nd=d;near=op}if(d>reach||losBlocked(ip.x,ip.z,ch.x,ch.z,P.pos.y))continue;if(d<bd){bd=d;best=op}}return{best,near}}
-function chaseUpdate(dt){const tr=G.tree,S=tr.S,A=tr.A,day=G.day-1;const spd=S.speed*(1+.05*day);
+function seesFrom(tr){const op=tr.atOp;if(!op||P.hidden||op.closed>0||!op.floors.includes(P.floor))return false;const ip=op.pos.clone().addScaledVector(op.inward,.3),ch=chest();if(ip.distanceTo(ch)>tr.S.reach+1)return false;return!losBlocked(ip.x,ip.z,ch.x,ch.z,P.pos.y)}
+function planOpening(tr,idx,search){const K=G.know;const list=openings.filter(o=>o.floors.includes(K.floor)&&o.closed<=0).map(o=>({o,d:o.pos.distanceTo(K.p)})).sort((a,b)=>a.d-b.d);if(!list.length)return null;
+  if(search&&Math.random()<.35){const near=openings.filter(o=>o.floors.includes(P.floor)&&o.closed<=0&&o!==tr.goal);if(near.length)return near[(Math.random()*near.length)|0]}
+  if(search){const pool=list.slice(0,4).filter(x=>x.o!==tr.goal);return(pool[(Math.random()*pool.length)|0]||list[0]).o}return list[Math.min(idx,list.length-1)].o}
+function makeNoise(x,y,z,rad,col='#ffb050'){const m=rings[ringI++%rings.length];m.position.set(x,y+.06,z);m.t=0;m.rad=Math.max(rad,1.2);m.material.color.set(col);m.visible=true;
+  if(G.state!=='chase'||!P.inside||rad<=0)return;let heard=false;for(const tr of G.chasers)if(tr.mode==='chase'&&tr.wake<=0&&Math.hypot(tr.g.position.x-x,tr.g.position.z-z)<rad+3)heard=true;
+  if(heard){G.know.p.set(x,y,z);G.know.floor=P.floor;G.know.t=T;G.know.how='heard'}}
+function ringsUpdate(dt){for(const m of rings){if(!m.visible)continue;m.t+=dt;const k=m.t/.9;m.scale.setScalar(.2+m.rad*k);m.material.opacity=(1-k)*.85;if(k>=1)m.visible=false}}
+function chaseUpdate(dt){G.seen=false;let idx=0;for(const tr of G.chasers){if(tr.mode!=='chase')continue;treeBrain(tr,dt,idx);if(P.inside)idx++}}
+function treeBrain(tr,dt,idx){const S=tr.S,A=tr.A,day=G.day-1;const spd=S.speed*(1+.05*day)*(G.last?.85:1);
   if(tr.wake>0){tr.wake-=dt;A.shake=.5;A.walkAmt=lerp(A.walkAmt,0,dt*4);turnTo(tr,Math.atan2(P.pos.x-tr.g.position.x,P.pos.z-tr.g.position.z),dt);return}
   A.shake=tr.stun>0?.8:0;
   if(tr.stun>0){tr.stun-=dt;A.walkAmt=lerp(A.walkAmt,0,dt*5);return}
   tr.cool-=dt;const p=tr.g.position;
-  if(!P.inside){atkStop();A.att=lerp(A.att,0,dt*4);const d=treeMove(tr,P.pos.x,P.pos.z,spd,dt);if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<1.9)caught('grab');return}
-  if(P.hidden){A.walkAmt=lerp(A.walkAmt,0,dt*3);if(R()<dt*.25)SFX.creak();return}
-  const{best,near}=pickOpening(S.reach);const op=best||near;if(!op)return;
-  const gx=op.pos.x-op.inward.x*2.6,gz=op.pos.z-op.inward.z*2.6;const d=treeMove(tr,gx,gz,spd*1.1,dt);
-  if(atk.phase==='none'&&best&&d<2&&tr.cool<=0)startAtk(best)}
-function startAtk(op){atk.op=op;atk.phase='tele';atk.t=0;atk.tele=Math.max(.45,G.tree.S.tele*Math.pow(.95,G.day-1));SFX.creak();op.shake=1}
-function atkStop(){atk.phase='none';atk.g.visible=false;if(atk.op){atk.op.shake=0;atk.op=null}if(G.tree)G.tree.A.att=0}
-function atkUpdate(dt){if(atk.phase==='none')return;const tr=G.tree,op=atk.op,A=tr.A;atk.t+=dt;turnTo(tr,Math.atan2(op.pos.x-tr.g.position.x,op.pos.z-tr.g.position.z),dt);A.att=lerp(A.att,1,dt*6);
+  if(!P.inside){if(atk.tree===tr)atkStop();tr.goal=null;tr.atOp=null;A.att=lerp(A.att,0,dt*4);treeMove(tr,P.pos.x,P.pos.z,spd,dt);if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<1.9)caught('grab',tr);return}
+  const K=G.know;const timedOut=tr.arrT&&T-tr.arrT>2.8;
+  if(!tr.goal||tr.goal.closed>0||(K.how==='heard'&&K.t>tr.planT)||timedOut){tr.goal=planOpening(tr,idx,timedOut&&!(K.t>tr.planT));tr.planT=T;tr.arrT=0}
+  const op=tr.goal;if(!op)return;
+  const d=treeMove(tr,op.pos.x-op.inward.x*2.6,op.pos.z-op.inward.z*2.6,spd*1.05,dt);
+  if(d<2){tr.atOp=op;if(!tr.arrT)tr.arrT=T}else tr.atOp=null;
+  if(seesFrom(tr)){K.p.copy(P.pos);K.floor=P.floor;K.t=T;K.how='sees';G.seen=true;tr.arrT=T;tr.planT=T;if(atk.phase==='none'&&tr.cool<=0)startAtk(tr,op)}
+  else if(P.hidden&&R()<dt*.2)SFX.creak()}
+function startAtk(tr,op){atk.tree=tr;atk.mat.color.set(tr.S.bark);atk.op=op;atk.phase='tele';atk.t=0;atk.tele=Math.max(.75,tr.S.tele*1.25*Math.pow(.96,G.day-1));SFX.creak();op.shake=1}
+function atkStop(){atk.phase='none';atk.g.visible=false;if(atk.op){atk.op.shake=0;atk.op=null}if(atk.tree)atk.tree.A.att=0}
+function atkUpdate(dt){if(atk.phase==='none')return;const tr=atk.tree,op=atk.op,A=tr.A;atk.t+=dt;turnTo(tr,Math.atan2(op.pos.x-tr.g.position.x,op.pos.z-tr.g.position.z),dt);A.att=lerp(A.att,1,dt*6);
   if(P.hidden&&atk.phase==='tele'){atkStop();return}
   if(atk.phase==='tele'){op.shake=1;if(atk.t>=atk.tele){if(op.closed>0){atkStop();tr.stun=1.4;SFX.thud();return}
-      atk.origin.copy(op.pos).addScaledVector(op.inward,-.5);const tg=chest().addScaledVector(P.vel,.22);atk.dir.copy(tg).sub(atk.origin);const dist=atk.dir.length();atk.dir.normalize();atk.L=Math.min(tr.S.reach+1,dist+1.2);
+      atk.origin.copy(op.pos).addScaledVector(op.inward,-.5);const tg=chest().addScaledVector(P.vel,.15);atk.dir.copy(tg).sub(atk.origin);const dist=atk.dir.length();atk.dir.normalize();atk.L=Math.min(tr.S.reach+1,dist+1.2);
       atk.g.position.copy(atk.origin);atk.g.lookAt(tmpV.copy(atk.origin).add(atk.dir));atk.g.visible=true;atk.phase='thrust';atk.t=0;SFX.whoosh();op.shake=0}}
-  if(atk.phase==='thrust'||atk.phase==='hold'||atk.phase==='back'){
-    if(atk.phase==='thrust'){atk.ext=atk.L*(1-Math.pow(1-clamp(atk.t/.4,0,1),3));if(atk.t>=.4){atk.phase='hold';atk.t=0}}
-    else if(atk.phase==='hold'){atk.ext=atk.L+Math.sin(atk.t*30)*.05;if(atk.t>=.35){atk.phase='back';atk.t=0}}
-    else{atk.ext=atk.L*(1-sm(0,.55,atk.t));if(atk.t>=.55){atkStop();tr.cool=tr.S.cool*Math.pow(.92,G.day-1)+rr(0,.6);return}}
+  if(atk.phase==='thrust'||atk.phase==='hold'||atk.phase==='back'){const TH=.75;
+    if(atk.phase==='thrust'){const k=clamp(atk.t/TH,0,1);atk.ext=atk.L*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);if(atk.t>=TH){atk.phase='hold';atk.t=0}}
+    else if(atk.phase==='hold'){atk.ext=atk.L+Math.sin(atk.t*30)*.05;if(atk.t>=.4){atk.phase='back';atk.t=0}}
+    else{atk.ext=atk.L*(1-sm(0,.6,atk.t));if(atk.t>=.6){atkStop();tr.cool=tr.S.cool*Math.pow(.93,G.day-1)+rr(.2,.8);return}}
     atk.shaft.scale.z=Math.max(.01,atk.ext);atk.hand.position.z=atk.ext;atk.hand.rotation.z=T*3;
-    if(atk.phase!=='back'&&!P.hidden){const c=chest(),tip=tmpV.copy(atk.origin).addScaledVector(atk.dir,atk.ext);const ab=tip.clone().sub(atk.origin),ap=c.clone().sub(atk.origin);const k=clamp(ap.dot(ab)/Math.max(ab.lengthSq(),1e-6),0,1);if(atk.origin.clone().addScaledVector(ab,k).distanceTo(c)<.5)caught('branch')}}}
+    if(atk.phase!=='back'&&!P.hidden&&G.state==='chase'){const c=chest(),tip=tmpV.copy(atk.origin).addScaledVector(atk.dir,atk.ext);const ab=tip.clone().sub(atk.origin),ap=c.clone().sub(atk.origin);const k=clamp(ap.dot(ab)/Math.max(ab.lengthSq(),1e-6),0,1);if(atk.origin.clone().addScaledVector(ab,k).distanceTo(c)<.5)caught('branch',tr)}}}
 function homeUpdate(dt){for(const tr of TREES){if(tr.mode!=='home')continue;const A=tr.A;A.reach=lerp(A.reach,0,dt*2);A.lean=lerp(A.lean,0,dt*2);A.att=0;A.shake=0;
   const d=treeMove(tr,tr.home.x,tr.home.z,tr.S.speed*.8,dt);if(d<.3){A.lift=lerp(A.lift,0,dt*1.5);A.eye=lerp(A.eye,0,dt*2);A.mouth=lerp(A.mouth,0,dt*2);turnTo(tr,0,dt);if(A.lift<.02){tr.mode='dormant';tr.crater.visible=false}}}}
-
 /* ---------- third-person camera ---------- */
 let camDist=4;const tpd=new V3();
 function camBlocked(x,y,z){if(y<.2)return true;const inH=x>-8.1&&x<8.1&&z>-.1&&z<14.1;
@@ -655,23 +702,26 @@ function playerUpdate(dt){
   P.nerve=Math.min(1,P.nerve+dt*.25);
   let ix=0,iz=0;if(keys.KeyW||keys.ArrowUp)iz+=1;if(keys.KeyS||keys.ArrowDown)iz-=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;
   if(joy.id!==null){ix+=joy.x;iz-=joy.y}const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
-  const moving=il>.1,want=(keys.ShiftLeft||keys.ShiftRight||P.sprint)&&moving&&G.state==='chase';const sprinting=want&&P.stam>.02;
-  P.stam=clamp(P.stam+(sprinting?-.22:.16)*dt,0,1);let spd=sprinting?5.6:3.4;if(P.stun>0){P.stun-=dt;spd=0}
+  const moving=il>.1;P.sneak=moving&&(keys.KeyC||keys.ControlLeft||keys.ControlRight||(joy.id!==null&&il<.6));const want=(keys.ShiftLeft||keys.ShiftRight||P.sprint)&&moving&&G.state==='chase'&&!(keys.KeyC||keys.ControlLeft);const sprinting=want&&P.stam>.02;const pk=perks();
+  P.stam=clamp(P.stam+(sprinting?(pk.shoes?-.15:-.22):.16)*dt,0,1);let spd=sprinting?5.6:P.sneak?1.8:3.4;if(P.stun>0){P.stun-=dt;spd=0}
   fwd.set(-Math.sin(P.yaw),0,-Math.cos(P.yaw));rgt.set(Math.cos(P.yaw),0,-Math.sin(P.yaw));
   const tv=fwd.clone().multiplyScalar(iz*spd).addScaledVector(rgt,ix*spd);P.vel.lerp(tv,Math.min(1,dt*10));
   P.pos.x+=P.vel.x*dt;P.pos.z+=P.vel.z*dt;collide(P.pos,.3);
-  const wasIn=P.inside;P.inside=P.pos.x>-8&&P.pos.x<8&&P.pos.z>.12&&P.pos.z<14;
+  const wasIn=P.inside;P.inside=P.pos.x>-8&&P.pos.x<8&&P.pos.z>.12&&P.pos.z<14;if(P.inside&&!wasIn&&G.state==='chase'){G.know.p.set(0,0,1);G.know.floor=0;G.know.t=T;G.know.how='heard'}
   P.pos.y=groundY(P.pos.x,P.pos.z,P.pos.y);P.floor=(P.inside&&P.pos.x>5.05&&P.pos.z>4&&P.pos.z<12)?'stair':(P.pos.y>1.6?1:0);
-  const sp=Math.hypot(P.vel.x,P.vel.z);P.bob+=sp*dt*2.4;P.step+=sp*dt;if(P.step>(sprinting?1.5:1.1)){P.step=0;SFX.step(P.inside)}
-  if(sp>.3){let dd=Math.atan2(P.vel.x,P.vel.z)-kid.face;while(dd>Math.PI)dd-=Math.PI*2;while(dd<-Math.PI)dd+=Math.PI*2;kid.face+=dd*Math.min(1,dt*12)}kidPose(dt,sp,false);
+  const sp=Math.hypot(P.vel.x,P.vel.z);P.bob+=sp*dt*2.4;P.step+=sp*dt;if(P.step>(sprinting?1.5:P.sneak?.8:1.1)){P.step=0;if(!P.sneak)SFX.step(P.inside);if(P.inside&&G.state==='chase'){const rad=sprinting?(pk.shoes?8:12):P.sneak?0:4;if(rad)makeNoise(P.pos.x,P.pos.y,P.pos.z,rad,sprinting?'#ff7a3a':'#ffd8a0')}}
+  for(const c of CREAKS){c.cd-=dt;if(c.cd<=0&&!P.sneak&&sp>.5&&Math.abs(c.y-P.pos.y)<.5&&Math.abs(c.x-P.pos.x)<.55&&Math.abs(c.z-P.pos.z)<.4){c.cd=1.4;SFX.board();makeNoise(c.x,c.y,c.z,10,'#ff9a50');if(G.state==='chase')big('Creeeak!',600,true)}}
+  $('sneakTag').style.display=P.sneak&&G.state==='chase'?'block':'none';
+  if(sp>.3){let dd=Math.atan2(P.vel.x,P.vel.z)-kid.face;while(dd>Math.PI)dd-=Math.PI*2;while(dd<-Math.PI)dd+=Math.PI*2;kid.face+=dd*Math.min(1,dt*12)}kidPose(dt,sp,false);if(P.sneak){kid.body.position.y-=.12;kid.body.rotation.x=.35}
   if(G.view==='tp')tpCam(dt);else{camera.position.set(P.pos.x,P.pos.y+1.35+Math.sin(P.bob)*.04*Math.min(1,sp/3),P.pos.z);camera.rotation.set(P.pitch,P.yaw,Math.sin(P.bob*.5)*.008*sp);
   if(P.shake>0){camera.position.x+=(Math.random()-.5)*.1*P.shake;camera.position.y+=(Math.random()-.5)*.1*P.shake}}
   vm.position.set(Math.sin(P.bob*.5)*.012,Math.abs(Math.cos(P.bob*.5))*.012,0);
-  for(const t of toys){if(!t.m.visible)continue;t.cd-=dt;if(t.cd<=0&&Math.abs(t.y-P.pos.y)<.5&&Math.hypot(t.x-P.pos.x,t.z-P.pos.z)<.5){t.cd=3;SFX.squeak();if(G.tree&&G.state==='chase'){G.tree.cool=0;big('Squeak!',600,true)}}}}
+  for(const t of toys){if(!t.m.visible)continue;t.cd-=dt;if(t.cd<=0&&Math.abs(t.y-P.pos.y)<.5&&Math.hypot(t.x-P.pos.x,t.z-P.pos.z)<.5){t.cd=3;SFX.squeak();makeNoise(t.x,t.y,t.z,12,'#ff6a3a');if(G.state==='chase'){G.chasers.forEach(c=>c.cool=Math.min(c.cool,.3));big('Squeak!',600,true)}}}}
 function interactions(){let it=null;const px=P.pos.x,pz=P.pos.z;
   if(G.state==='explore'){for(const tr of TREES){const d=Math.hypot(px-tr.home.x,pz-tr.home.z);if(d<3.6){const rare=TREES.indexOf(tr)===G.rareIdx;it={label:rare?`Pluck the golden ${tr.S.name} leaf`:`Pluck a ${tr.S.name} leaf`,fn:()=>pluck(tr)};break}}}
   else if(G.state==='chase'){if(P.hidden)it={label:'Sneak out',fn:unhide};else{
-    const bx=clamp(px,BED.x0,BED.x1),bz=clamp(pz,BED.z0,BED.z1);if(P.floor===1&&Math.hypot(px-bx,pz-bz)<.9&&G.hasLeaf)it={label:'Jump in bed and save your leaf',fn:won};
+    const bx=clamp(px,BED.x0,BED.x1),bz=clamp(pz,BED.z0,BED.z1);const need=G.last?3:1;if(P.floor===1&&Math.hypot(px-bx,pz-bz)<.9&&G.hasLeaf)it=G.held.length>=need?{label:G.last?'Jump in bed with all 3 leaves':'Jump in bed and save your leaf',fn:won}:{label:`You need ${need-G.held.length} more leaf${need-G.held.length>1?'s':''}!`,fn:()=>{}};
+    if(!it&&G.last&&!P.inside)for(const tr of TREES){if(tr.mode==='dormant'&&Math.hypot(px-tr.home.x,pz-tr.home.z)<3.6){it={label:`Pluck a ${tr.S.name} leaf`,fn:()=>pluck(tr)};break}}
     if(!it)for(const h of HIDES){if(h.floor===P.floor&&Math.hypot(px-h.ix,pz-h.iz)<1.3){it={label:`Hide in the ${h.name}`,fn:()=>hide(h)};break}}
     if(!it){let bd=2.2;for(const op of openings){if(op.type==='chim'||op.closed>0||!op.floors.includes(P.floor))continue;const ip=op.pos.clone().addScaledVector(op.inward,.6);const d=Math.hypot(ip.x-px,ip.z-pz)+Math.abs(ip.y-(P.pos.y+1.3))*.5;if(d<bd){bd=d;it={label:op.type==='door'?'Slam the door':'Slam the shutters',fn:()=>slam(op)}}}}}}
   G.interact=it;prompt(it?(TOUCH?it.label:'E · '+it.label):'')}
@@ -684,43 +734,50 @@ function openingsUpdate(dt){for(const op of openings){if(op.closed>0)op.closed-=
 
 function carsUpdate(dt){for(const c of cars){c.x+=c.ln.dir*c.spd*dt;if(c.ln.dir*c.x>62)c.x-=c.ln.dir*124;c.g.position.set(c.x,0,c.ln.z);
   if((G.state==='chase'||G.state==='explore')&&P.stun<=0&&Math.abs(c.ln.z-P.pos.z)<1.2&&Math.abs(c.x-P.pos.x)<2.5){P.stun=.8;P.shake=1;SFX.horn();SFX.thud();P.pos.z=c.ln.z-c.ln.dir*0+(-2.3);P.pos.x+=c.ln.dir*1.2;big('HONK!',700,true)}
-  const tr=G.tree;if(tr&&tr.mode==='chase'&&tr.stun<=0&&Math.abs(c.ln.z-tr.g.position.z)<1.9&&Math.abs(c.x-tr.g.position.x)<2.9){tr.stun=2.5;tr.g.position.x+=c.ln.dir*1.8;SFX.horn();SFX.thud();if(tr.g.position.distanceTo(P.pos)<35)big('BONK!',800,true)}}}
+  for(const tr of G.chasers)if(tr.mode==='chase'&&tr.stun<=0&&Math.abs(c.ln.z-tr.g.position.z)<1.9&&Math.abs(c.x-tr.g.position.x)<2.9){tr.stun=2.5;tr.g.position.x+=c.ln.dir*1.8;SFX.horn();SFX.thud();if(tr.g.position.distanceTo(P.pos)<35)big('BONK!',800,true)}}}
 
 /* ---------- loop ---------- */
+function nearestChaser(){let b=null,bd=1e9;for(const t of G.chasers){if(t.mode!=='chase')continue;const d=t.g.position.distanceTo(P.pos);if(d<bd){bd=d;b=t}}return b}
+const flash=new THREE.SpotLight('#fff4d0',0,16,.45,.5,1.4);camera.add(flash);flash.target.position.set(0,0,-1);camera.add(flash.target);let flashT=0;
+function awareUpdate(){const a=$('aware');let c='',t='';if(G.state==='chase'&&P.inside&&G.chasers.some(x=>x.mode==='chase'&&x.wake<=0)){if(G.seen){c='sees';t='It sees you!'}else if(G.know.how==='heard'&&T-G.know.t<2.5){c='heard';t='It heard you!'}else{c='search';t=P.hidden?'Shh... it is listening':'It is searching for you...'}}
+  if(a.className!==c){a.className=c;a.textContent=t}else if(a.textContent!==t)a.textContent=t}
 let T=0,heartT=0;const clock=new THREE.Clock();
 function update(dt){T+=dt;sky.position.copy(camera.position);carsUpdate(dt);fallUpdate(dt);dirtUpdate(dt);openingsUpdate(dt);P.shake=Math.max(0,P.shake-dt*1.6);
   TREES.forEach(t=>{t.spark.rotation.y=T*.6;t.spark.material.size=.07+.04*Math.sin(T*5)});
   if(G.state==='title'){const a=T*.05;camera.position.set(Math.sin(a)*16,3.2+Math.sin(T*.2)*.4,-28+Math.cos(a)*5);camera.lookAt(0,3.6,-42)}
-  else if(G.state==='explore'){playerUpdate(dt);interactions();obj(`Pick a leaf from one of the 3 trees. One has a golden leaf today.`)}
+  else if(G.state==='explore'){playerUpdate(dt);interactions();obj(G.last?`The Last Night: steal a leaf from all 3 trees (${G.held.length}/3), then get to bed.`:`Pick a leaf from one of the 3 trees. One has a golden leaf today.`)}
   else if(G.state==='cut')cutUpdate(dt);
-  else if(G.state==='chase'){playerUpdate(dt);chaseUpdate(dt);atkUpdate(dt);interactions();obj(P.inside?'Get to your bed upstairs! Slam shutters, hide if you have to.':'RUN home! Watch the cars. Your bed is upstairs.')}
+  else if(G.state==='chase'){playerUpdate(dt);chaseUpdate(dt);atkUpdate(dt);interactions();obj(G.last&&G.held.length<3?`Steal a leaf from all 3 trees (${G.held.length}/3), then get to bed!`:P.inside?'Get to your bed upstairs! Sneak, slam shutters, hide if you have to.':'RUN home! Watch the cars. Your bed is upstairs.')}
   else{homeUpdate(dt);if(P.hidden)unhide()}
-  if(G.state==='caught'){G.catchT+=dt;const tr=G.tree;if(atk.phase!=='none')atkUpdate(dt);
+  ringsUpdate(dt);flashT=Math.max(0,flashT-dt);flash.intensity=flashT>0?90*flashT/.6:0;
+  if(G.state==='caught'){G.catchT+=dt;const tr=G.catcher;if(atk.phase!=='none')atkUpdate(dt);
     if(flyer.visible){const k=clamp(G.catchT/.85,0,1);const to=(atk.phase!=='none'?atk.hand:tr.hands[0]).getWorldPosition(new V3());flyer.position.lerpVectors(flyer.from,to,k);flyer.position.y+=Math.sin(Math.PI*k)*.9;flyer.rotation.set(T*9,T*6,0);flyer.scale.setScalar(.3);if(k>=1)flyer.visible=false}
     if(G.catchHow==='grab'&&tr.mode==='chase'){tr.A.reach=1;tr.A.lean=lerp(tr.A.lean,.32,dt*4);turnTo(tr,Math.atan2(P.pos.x-tr.g.position.x,P.pos.z-tr.g.position.z),dt)}
-    if(G.catchT>1.4&&tr.mode==='chase')tr.mode='home';if(G.catchT>1.7&&G.catchMsg){G.catchMsg();G.catchMsg=null}
+    if(G.catchT>1.4&&tr.mode==='chase')G.chasers.forEach(c=>c.mode='home');if(G.catchT>1.7&&G.catchMsg){G.catchMsg();G.catchMsg=null}
     kidPose(dt,0,true);if(G.catchHow==='grab'){const tp=tr.g.position;const mx=(tp.x+P.pos.x)/2,mz=(tp.z+P.pos.z)/2;let sx=tp.z-P.pos.z,sz=-(tp.x-P.pos.x);const sl=Math.hypot(sx,sz)||1;const a=G.catchT*.25;const cx=sx/sl*Math.cos(a)-sz/sl*Math.sin(a),cz=sz/sl*Math.cos(a)+sx/sl*Math.sin(a);camera.position.set(mx+cx*8.5,2.6,mz+cz*8.5);camera.lookAt(mx,2.2,mz)}else if(G.view==='tp')tpCam(dt,1.6,G.catchT*.45);else{camera.position.set(P.pos.x,P.pos.y+1.35,P.pos.z);const tp=tr.g.position;camera.lookAt(tp.x,2.6+tr.A.lift,tp.z)}}
   if(G.state==='won'){camera.position.set(P.pos.x,P.pos.y+1.35,P.pos.z);camera.rotation.set(P.pitch,P.yaw,0)}
   if(G.state!=='cut')kid.visible=G.view==='tp'&&!P.hidden&&(G.state==='chase'||G.state==='caught'||G.state==='explore');
   vm.visible=G.hasLeaf&&G.view==='fp'&&!P.hidden&&G.state==='chase';
   TREES.forEach(t=>applyTree(t,dt));
   // danger feel
-  let danger=0;if(G.state==='chase'&&G.tree){const tp=G.tree.g.position;if(!P.inside)danger=clamp(1-(Math.hypot(tp.x-P.pos.x,tp.z-P.pos.z)-2)/12,0,1);if(atk.phase==='tele')danger=Math.max(danger,.6+.3*Math.sin(T*20));if(atk.phase==='thrust'||atk.phase==='hold')danger=1}
+  let danger=0;const nc=nearestChaser();if(G.state==='chase'&&nc){const tp=nc.g.position;if(!P.inside)danger=clamp(1-(Math.hypot(tp.x-P.pos.x,tp.z-P.pos.z)-2)/12,0,1);if(atk.phase==='tele')danger=Math.max(danger,.6+.3*Math.sin(T*20));if(atk.phase==='thrust'||atk.phase==='hold')danger=1}
   $('vig').style.opacity=danger.toFixed(2);heartT-=dt;if(danger>.25&&heartT<=0){SFX.heart();heartT=lerp(1,.42,danger)}
+  awareUpdate();
   $('stam').firstChild.style.width=(P.stam*100)+'%';$('nerve').firstChild.style.width=(P.nerve*100)+'%';$('cross').style.display=P.hidden?'none':'block'}
 const rearCam=new THREE.PerspectiveCamera(55,1.6,.1,320);let rearOn=false;
-function renderRear(){const tr=G.tree;const show=G.state==='chase'&&tr&&!P.inside&&!P.hidden&&tr.g.position.distanceTo(P.pos)<40&&!anyOverlay();
+function renderRear(){const tr=nearestChaser();const show=G.state==='chase'&&tr&&!P.inside&&!P.hidden&&tr.g.position.distanceTo(P.pos)<40&&!anyOverlay();
   if(show!==rearOn){rearOn=show;$('rear').style.display=show?'block':'none'}if(!show)return;
   const tp=tr.g.position,dx=tp.x-P.pos.x,dz=tp.z-P.pos.z,d=Math.hypot(dx,dz)||1;rearCam.position.set(P.pos.x-dx/d*2.2,P.pos.y+2.4,P.pos.z-dz/d*2.2);rearCam.lookAt((tp.x+P.pos.x)/2,1.9,(tp.z+P.pos.z)/2);
-  const w=Math.round(Math.min(290,innerWidth*.4)),h=Math.round(w/1.6),x=innerWidth-w-15,y=innerHeight-69-h;const r=$('rear').style;r.width=w+'px';r.height=h+'px';
+  const top=Math.round($('hudbtns').getBoundingClientRect().bottom+8);const w=Math.round(Math.min(290,innerWidth*.4)),h=Math.round(w/1.6),x=innerWidth-w-15,y=innerHeight-top-3-h;$('rear').style.top=top+'px';const r=$('rear').style;r.width=w+'px';r.height=h+'px';
   rearCam.aspect=w/h;rearCam.updateProjectionMatrix();const kv=kid.visible,vv=vm.visible;kid.visible=G.hasLeaf;vm.visible=false;
   renderer.setScissorTest(true);renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);renderer.render(scene,rearCam);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);kid.visible=kv;vm.visible=vv}
 renderer.shadowMap.autoUpdate=false;
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);if(!G.paused)update(dt);renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);renderRear()}
 function setView(v){G.view=v;if(G.state==='chase'){G.pref=v;store.set('view',v)}if(v==='tp')P.pitch=clamp(P.pitch,-1.05,.45);$('viewBtn').textContent=v==='tp'?'1st person':'3rd person'}
-$('viewBtn').onclick=()=>setView(G.view==='tp'?'fp':'tp');addEventListener('keydown',e=>{if(e.code==='KeyV'&&(G.state==='chase'||G.state==='explore'))setView(G.view==='tp'?'fp':'tp')});
+$('viewBtn').onclick=()=>setView(G.view==='tp'?'fp':'tp');addEventListener('keydown',e=>{if(e.code==='KeyF')useLight()});$('lightBtn').onclick=()=>useLight();$('lightBtn').addEventListener('touchstart',e=>{useLight();e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{if(e.code==='KeyV'&&(G.state==='chase'||G.state==='explore'))setView(G.view==='tp'?'fp':'tp')});
 setSky(G.day);spawnCars(G.day);G.rareIdx=Math.floor(rng(G.day*977+3)()*3);TREES.forEach((t,i)=>t.rare.visible=i===G.rareIdx);frame();
-window.LT={keys,slam,step:n=>{for(let i=0;i<n;i++)update(1/30)},G,P,TREES,openings,resetDay,pluck,cut:()=>cut,atk,startAtk,hide,unhide,won,caught,act,camera,scene,renderer};
+window.LT={makeNoise,perks,useLight,CREAKS,keys,slam,step:n=>{for(let i=0;i<n;i++)update(1/30)},G,P,TREES,openings,resetDay,pluck,cut:()=>cut,atk,startAtk,hide,unhide,won,caught,act,camera,scene,renderer};
 }
 </script>
 </body>
